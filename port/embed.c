@@ -14,7 +14,15 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#if defined(__wasm__)
+/* embed_fatal() throws a JavaScript exception instead */
+typedef int jmp_buf;
+#define setjmp(env) (0)
+void web_throw(void) __attribute__((noreturn, import_module("env"), import_name("web_throw")));
+#define longjmp(env, value) do { running = false; web_throw(); } while (0)
+#else
 #include <setjmp.h>
+#endif
 #include "../low-level.h"
 #include "../colditz.h"
 #include "../graphics.h"
@@ -90,6 +98,7 @@ void glutPostRedisplay(void) { redisplay = true; }
 
 uint64_t embed_mtime(void) { return clock_ms; }
 
+#if !defined(__wasm__)     /* web/files.c has the web version */
 /*
  * Files
  */
@@ -147,6 +156,8 @@ int embed_rename(const char* from, const char* to)
     free(b);
     return r;
 }
+
+#endif
 
 /*
  * Errors

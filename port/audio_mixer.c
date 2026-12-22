@@ -11,7 +11,13 @@
  *  audio_mixer.c: audio backend that mixes the engine's voices for the host to play
  */
 #include <string.h>
+#if defined(__wasm__)
+/* A web page runs the engine and the mixer on the same thread */
+#define pthread_mutex_lock(m)   ((void)0)
+#define pthread_mutex_unlock(m) ((void)0)
+#else
 #include <pthread.h>
+#endif
 #include "../audio_backend.h"
 #include "colditz_embed.h"
 #include "embed_internal.h"
@@ -36,7 +42,9 @@ typedef struct
 } s_voice;
 
 static s_voice voice[NB_VOICES];
+#if !defined(__wasm__)
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+#endif
 static bool muted = false;
 
 static inline bool valid(int v) { return (v >= 0) && (v < NB_VOICES); }

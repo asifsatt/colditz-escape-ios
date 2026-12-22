@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Colditz Escape</title>
+<meta name="claude:search" content="Colditz Escape is a playable isometric prison escape adventure for iPhone, iPad and desktop browsers, running the open source rewrite of the 1991 Amiga game. The player switches between four prisoners of war, finds keys, tools and disguises, avoids guards, digs through tunnels and slips out of a castle. It has pixel art rooms, a parchment-cornered view, a floating thumb stick, round touch buttons, a pause view of all prisoners and saved games.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Colditz">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- Part of Colditz Escape, copyright (C) 2008-2025 Aperture Software and contributors. GNU GPL, version 3 or later.
+     Source: web/page.html. The published page is put together by web/build.py -->
+<style>
+:root{color-scheme:dark;--cream:#ede0bd;--ink:#12120f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#000;overscroll-behavior:none}
+body{color:var(--cream);font:600 16px/1.45 system-ui,-apple-system,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#game{position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+canvas#screen{position:absolute}
+.b{position:absolute;padding:0;border-radius:50%;border:1px solid rgba(237,224,189,.45);background:rgba(18,18,15,.6);color:var(--cream);font:600 12px/1 system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:none}
+.b canvas{image-rendering:pixelated;pointer-events:none}
+.b.lit{background:rgba(237,224,189,.34);border-color:var(--cream);border-width:2px}
+.b.down{background:rgba(237,224,189,.6);color:var(--ink)}
+.b.off{opacity:.35}
+.b.alarm{border:3px solid #ff453a}
+#knob,#base{position:absolute;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);display:none}
+#base{width:104px;height:104px;background:rgba(18,18,15,.35);border:1px solid rgba(237,224,189,.35)}
+#knob{width:48px;height:48px;background:rgba(237,224,189,.45);border:1px solid var(--cream)}
+#title{position:absolute;left:0;right:0;display:none;gap:12px;justify-content:center;flex-wrap:wrap;padding:0 12px}
+.p{border:1px solid var(--cream);border-radius:99px;min-height:46px;padding:0 22px;background:rgba(18,18,15,.88);color:var(--cream);font:inherit}
+.p.main{background:var(--cream);color:var(--ink)}
+.p:focus-visible,.b:focus-visible{outline:3px solid #7fb2ff;outline-offset:2px}
+dialog{border:1px solid var(--cream);border-radius:14px;background:#1c1b16;color:var(--cream);max-width:min(640px,92vw);max-height:86vh;overflow:auto;padding:20px 22px;touch-action:pan-y;font-weight:400}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{font-size:20px;margin:0 0 6px}dialog h3{font-size:16px;margin:14px 0 2px}dialog p{margin:0}dialog a{color:#a9caff}
+dialog menu{display:flex;gap:12px;justify-content:flex-end;padding:0;margin:18px 0 0}
+#message{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;background:#000}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="game">
+  <canvas id="screen" aria-label="Game picture"></canvas>
+  <div id="pad"></div>
+  <div id="base"></div><div id="knob"></div>
+  <div id="title">
+    <button class="p main" id="continue">Continue</button>
+    <button class="p" id="new">New game</button>
+    <button class="p" id="how">How to play</button>
+  </div>
+  <div id="message" role="status">Loading the castle…</div>
+</div>
+
+<dialog id="confirm"><h2>Start a new game?</h2>
+  <p>This replaces the game you can continue. Games saved from the menu are kept.</p>
+  <menu><button class="p" id="no">Cancel</button><button class="p main" id="yes">New game</button></menu></dialog>
+
+<dialog id="help"><h2>How to play</h2>
+  <h3>Your goal</h3><p>Get your four prisoners out of the castle. Whoever leaves the grounds needs German papers, or he is taken back to solitary.</p>
+  <h3>Moving</h3><p>Drag anywhere on the left side of the screen. The castle's walls run along the diagonals. Running is faster, but guards notice, and it is tiring. Sleep in your own quarters to recover.</p>
+  <h3>Switching prisoners</h3><p>Tap a face. The 2×2 button pauses the game and shows everybody: tap a view to take over from there. A red ring means that a guard is after that prisoner.</p>
+  <h3>Items</h3><p>Stand on an item and tap Take. Tap the item button to go through what you carry, and Use to use it.</p>
+  <h3>Doors</h3><p>Walk into a locked door with the right item selected, and tap Use. Low security doors take a lock-pick, grade one doors key one, and grade two doors key two. Each is used up.</p>
+  <h3>Tunnels</h3><p>Open an entrance with a saw on wooden floors, a pick-axe on pavement, or a shovel on grass. You need a candle to go in, and the shovel to open an exit from the inside.</p>
+  <h3>Guards</h3><p>Stay where prisoners are allowed at that time of the day, and turn up for roll call. If a guard aims at you, stop moving, or he will shoot. A stone slows down guards who run after you.</p>
+  <h3>Disguise and lookout</h3><p>Select a guard's uniform and tap Use to put it on. Guards may still ask for a pass. Leave a prisoner on Lookout, and you are switched to him if a guard comes close.</p>
+  <h3>Saving</h3><p>Your games are kept in this browser, on this device. Tap Continue to carry on where you left off, or save up to six games from the menu.</p>
+  <h3>Controller and keyboard</h3><p>Controller: left stick to move, A to use, X to sleep, right trigger to run, D-pad for items, shoulder buttons to switch prisoners. Keyboard: arrows to move, Space to use, R run, T take, D drop, Q and E items, 1 to 4 prisoners, L lookout, S sleep, P pause, Esc menu.</p>
+  <h3>Credits</h3><p>Escape From Colditz was created by Mike Halsall and John Law, with intro music by Bjørn Lynne, and published by Digital Magic Software in 1991. The Colditz Escape engine is by Aperture Software. This is a modified version for phones and browsers. It is free software under the GNU General Public License, version 3 or later, and comes with no warranty. Original source: <a href="https://github.com/aperture-software/colditz-escape">github.com/aperture-software/colditz-escape</a></p>
+  <menu><button class="p main" id="close">Done</button></menu></dialog>
+
+<script id="engine" type="text/plain">/*ENGINE*/</script>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+{
+const W=480,H=272,RATE=44100,STORE='colditz-escape/';
+const TITLE=0,PLAYING=1,PICTURE=2,PAUSED=3,MENU=4;
+const B={use:0,cancel:1,menu:2,pause:3,run:4,sleep:5,lookout:6,take:7,drop:8,prev:9,next:10,pprev:11,pnext:12,p1:13,p2:14,p3:15,p4:16};
+const $=id=>document.getElementById(id);
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const base64=a=>{let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s)};
+const root=$('game'),screen=$('screen'),pad=$('pad');
+let e,mem,alive=false,saved=0,status=[],picture={x:0,y:0,w:W,h:H},padOff=false;
+
+/* ---- Engine ---- */
+const u8=(p,n)=>new Uint8Array(mem.buffer,p,n);
+const text=p=>{const a=new Uint8Array(mem.buffer);let q=p;while(a[q])q++;return new TextDecoder().decode(a.slice(p,q))};
+const localTime=()=>Date.now()/1000-new Date().getTimezoneOffset()*60;
+function addFile(name,data,time,user){
+  const n=new TextEncoder().encode(name+'\0'),p=e.web_alloc(n.length);u8(p,n.length).set(n);
+  const d=e.web_alloc(data.length||1);u8(d,data.length).set(data);
+  e.web_add_file(p,d,data.length,time,user);
+}
+const wasi=new Proxy({
+  fd_write(fd,iov,count,done){const v=new DataView(mem.buffer);let s='',n=0;
+    for(let i=0;i<count;i++){const p=v.getUint32(iov+8*i,true),l=v.getUint32(iov+8*i+4,true);s+=new TextDecoder().decode(u8(p,l).slice());n+=l}
+    v.setUint32(done,n,true);if(fd===2&&s.trim())console.warn(s.trim());return 0},
+  fd_prestat_get:()=>8,proc_exit(){throw new Error('The engine stopped')}
+},{get:(t,k)=>t[k]||(()=>0)});
+function stop(){
+  alive=false;const why=e&&e.ce_error();
+  $('message').hidden=false;$('message').textContent=(why?text(why):'The game could not start in this browser.')+' Close the page and open it again. Your saved games are safe.';
+}
+/* Every call into the engine that may stop it */
+function guard(f){if(!alive)return;try{return f()}catch(x){console.error(x);stop()}}
+
+/* Saves live in this browser */
+function loadUserFiles(){
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
+    if(k.startsWith(STORE)){const f=JSON.parse(localStorage.getItem(k));addFile(k.slice(STORE.length),bytes(f.data),f.time,1)}}}catch(x){console.warn(x)}
+}
+function storeUserFiles(){
+  if(e.web_changes()===saved)return;
+  saved=e.web_changes();const keep=new Set;
+  try{
+    for(let i=0;i<e.web_file_count();i++){const name=text(e.web_file_name(i));if(!name||name.endsWith('.tmp'))continue;
+      keep.add(STORE+name);localStorage.setItem(STORE+name,JSON.stringify({time:e.web_file_time(i),data:base64(u8(e.web_file_data(i),e.web_file_size(i)))}))}
+    for(const k of Object.keys(localStorage))if(k.startsWith(STORE)&&!keep.has(k))localStorage.removeItem(k);
+  }catch(x){console.warn('Could not store the saved games',x)}
+}
+
+/* ---- Display ---- */
+const VERTEX=`#version 300 es
+out vec2 uv;void main(){vec2 c=vec2(float(gl_VertexID&1),float(gl_VertexID>>1));uv=c;gl_Position=vec4(c.x*2.-1.,1.-c.y*2.,0.,1.);}`;
+const HEAD=`#version 300 es
+precision highp float;uniform sampler2D pic;uniform vec2 size;in vec2 uv;out vec4 color;const vec2 S=vec2(480.,272.);
+`;
+const SHARP=HEAD+`void main(){vec2 k=max(floor(size/S),vec2(1.)),t=uv*S,o=fract(t)-.5,r=.5-.5/k,f=(o-clamp(o,-r,r))*k+.5;color=vec4(texture(pic,(floor(t)+f)/S).rgb,1.);}`;
+const SMOOTH=HEAD+`void main(){color=vec4(texture(pic,uv).rgb,1.);}`;
+/* Hyllian's 5xBR v3.7c (squared), Copyright (C) 2011, 2012 Hyllian/Jararaca, GLSL by crazy46guy. GNU GPL, version 2 or later. */
+const XBR=HEAD+`
+float L(vec3 c){return dot(c,48.*vec3(.299,.587,.114));}
+vec4 L4(vec3 a,vec3 b,vec3 c,vec3 d){return vec4(L(a),L(b),L(c),L(d));}
+vec4 df(vec4 a,vec4 b){return abs(a-b);}
+vec4 cl(vec4 a,vec4 b){return vec4(lessThan(df(a,b),vec4(15.)));}
+vec4 ne(vec4 a,vec4 b){return vec4(notEqual(a,b));}
+vec4 no(vec4 a){return 1.-a;}
+vec4 wd(vec4 a,vec4 b,vec4 c,vec4 d,vec4 e,vec4 f,vec4 g,vec4 h){return df(a,b)+df(a,c)+df(d,e)+df(d,f)+4.*df(g,h);}
+#define P(x,y) texelFetch(pic,clamp(at+ivec2(x,y),ivec2(0),ivec2(479,271)),0).rgb
+void main(){
+ vec2 t=uv*S,fp=fract(t);ivec2 at=ivec2(floor(t));
+ vec3 A1=P(-1,-2),B1=P(0,-2),C1=P(1,-2),A=P(-1,-1),B=P(0,-1),C=P(1,-1),D=P(-1,0),E=P(0,0),F=P(1,0),G=P(-1,1),H=P(0,1),I=P(1,1);
+ vec3 G5=P(-1,2),H5=P(0,2),I5=P(1,2),A0=P(-2,-1),D0=P(-2,0),G0=P(-2,1),C4=P(2,-1),F4=P(2,0),I4=P(2,1);
+ vec4 b=L4(B,D,H,F),c=L4(C,A,G,I),e=L4(E,E,E,E),d=b.yzwx,f=b.wxyz,g=c.zwxy,h=b.zwxy,i=c.wxyz;
+ vec4 i4=L4(I4,C1,A0,G5),i5=L4(I5,C4,A1,G0),h5=L4(H5,F4,B1,D0),f4=h5.yzwx,K=vec4(1.,-1.,-1.,1.);
+ vec4 fx=vec4(greaterThan(K*fp.y+vec4(1.,1.,-1.,-1.)*fp.x,vec4(1.5,.5,-.5,.5)));
+ vec4 fl=vec4(greaterThan(K*fp.y+vec4(.5,2.,-.5,-2.)*fp.x,vec4(1.,1.,-.5,0.)));
+ vec4 fu=vec4(greaterThan(K*fp.y+vec4(2.,.5,-2.,-.5)*fp.x,vec4(2.,0.,-1.,.5)));
+ vec4 l1=ne(e,f)*ne(e,h)*min(vec4(1.),no(cl(f,b))*no(cl(f,c))+no(cl(h,d))*no(cl(h,g))+cl(e,i)*min(vec4(1.),no(cl(f,f4))*no(cl(f,i4))+no(cl(h,h5))*no(cl(h,i5)))+cl(e,g)+cl(e,c));
+ vec4 ed=vec4(lessThan(wd(e,c,g,i,h5,f4,h,f),wd(h,d,i5,f,i4,b,e,i)))*l1;
+ vec4 el=vec4(lessThanEqual(2.*df(f,g),df(h,c)))*ne(e,g)*ne(d,g),eu=vec4(greaterThanEqual(df(f,g),2.*df(h,c)))*ne(e,c)*ne(b,c);
+ vec4 nc=ed*min(vec4(1.),fx+el*fl+eu*fu);bvec4 px=lessThanEqual(df(e,f),df(e,h));
+ vec3 r=nc.x>.5?(px.x?F:H):nc.y>.5?(px.y?B:F):nc.z>.5?(px.z?D:B):nc.w>.5?(px.w?H:D):E;color=vec4(r,1.);}`;
+let gl,programs,plain;
+function setUpDisplay(){
+  gl=screen.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true});
+  if(gl){
+    const compile=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.warn(gl.getShaderInfoLog(s));return s};
+    programs=[SHARP,SMOOTH,XBR].map(src=>{const p=gl.createProgram();gl.attachShader(p,compile(gl.VERTEX_SHADER,VERTEX));gl.attachShader(p,compile(gl.FRAGMENT_SHADER,src));gl.linkProgram(p);
+      return gl.getProgramParameter(p,gl.LINK_STATUS)?{p,size:gl.getUniformLocation(p,'size')}:null});
+    if(!programs[1]){gl=null;return}
+    gl.bindVertexArray(gl.createVertexArray());gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+    for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);
+    for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
+  }else plain=screen.getContext('2d');
+}
+function draw(){
+  const px=u8(e.ce_frame(),W*H*4);
+  if(gl){
+    const q=programs[e.ce_scale_mode()]||programs[1];
+    gl.viewport(0,0,screen.width,screen.height);gl.useProgram(q.p);gl.uniform2f(q.size,screen.width,screen.height);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,px);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  }else if(plain){screen.width=W;screen.height=H;plain.putImageData(new ImageData(new Uint8ClampedArray(px),W,H),0,0)}
+}
+screen.addEventListener('webglcontextlost',x=>x.preventDefault());
+screen.addEventListener('webglcontextrestored',()=>{setUpDisplay();draw()});
+
+/* ---- Sound ---- */
+let audio,when=0,mix=0;
+function wakeAudio(){
+  if(!audio){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;audio=new A({sampleRate:RATE})}
+  if(audio.state!=='running'&&!document.hidden)audio.resume().catch(()=>{});
+}
+function feedAudio(){
+  if(!audio||audio.state!=='running')return;
+  const N=1024;mix=mix||e.web_alloc(N*4);
+  if(when<audio.currentTime)when=audio.currentTime+.03;
+  while(when<audio.currentTime+.12){
+    e.ce_audio_render(mix,N);
+    const s=new Int16Array(mem.buffer,mix,2*N),b=audio.createBuffer(2,N,RATE),l=b.getChannelData(0),r=b.getChannelData(1);
+    for(let i=0;i<N;i++){l[i]=s[2*i]/32768;r[i]=s[2*i+1]/32768}
+    const n=audio.createBufferSource();n.buffer=b;n.connect(audio.destination);n.start(when);when+=N/RATE;
+  }
+}
+for(const t of['pointerup','touchend','keydown'])addEventListener(t,wakeAudio,{capture:true});
+
+/* ---- Controls ---- */
+const set=(b,down)=>guard(()=>e.ce_set_button(b,down?1:0)),press=b=>{set(b,1);set(b,0)};
+const buttons={};
+function button(id,name,label,size){
+  const el=document.createElement('button');el.className='b';el.type='button';el.setAttribute('aria-label',name);
+  el.innerHTML='<canvas hidden></canvas><span></span>';el.lastChild.textContent=label;pad.append(el);
+  const o=buttons[id]={el,size,label:el.lastChild,canvas:el.firstChild,sprite:-1};
+  let held=null;const up=x=>{if(held!==x.pointerId)return;held=null;el.classList.remove('down');set(B[id],0)};
+  el.addEventListener('pointerdown',x=>{x.preventDefault();x.stopPropagation();if(held!==null)return;held=x.pointerId;try{el.setPointerCapture(held)}catch(_){}
+    el.classList.add('down');set(B[id],1)});
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  el.addEventListener('click',x=>{if(x.detail===0)press(B[id])});     /* assistive technology */
+  o.release=()=>{held=null;el.classList.remove('down')};
+}
+button('use','Use','Use',76);button('run','Run','Run',56);button('take','Take','Take',56);button('drop','Drop','Drop',56);
+button('next','Next item','',64);button('lookout','Lookout','Lookout',54);button('sleep','Sleep','Sleep',52);
+button('menu','Menu','☰',44);button('pause','Pause and see all prisoners','2×2',44);
+['British','French','American','Polish'].forEach((n,i)=>button('p'+(i+1),n+' prisoner','',44));
+buttons.menu.el.style.fontSize='18px';
+
+function sprite(o,id,scale){
+  if(o.sprite===id)return;const p=e.web_sprite(id);if(!p)return;
+  const [w,h]=new Int32Array(mem.buffer,p,2),c=o.canvas;o.sprite=id;c.hidden=false;c.width=w;c.height=h;c.style.width=w*scale+'px';
+  c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(u8(p+8,w*h*4)),w,h),0,0);
+}
+function layout(){
+  const cs=getComputedStyle(root),inset=k=>parseFloat(cs['padding'+k])||0,w=root.clientWidth,h=root.clientHeight,tall=h>w;
+  const sl=inset('Left'),sr=inset('Right'),st=inset('Top'),sb=inset('Bottom'),k=Math.min(w,h)>=700?1.25:1;
+  const z=Math.min(w/W,h/H),pw=Math.round(W*z),ph=Math.round(H*z),spare=h-ph;
+  const top=Math.max(st,8)+22*k,y0=Math.round(spare>80?Math.min(spare/2,top+34*k):spare/2),x0=Math.round((w-pw)/2);
+  picture={x:x0,y:y0,w:pw,h:ph};
+  const dpr=Math.min(devicePixelRatio||1,3);
+  Object.assign(screen.style,{left:x0+'px',top:y0+'px',width:pw+'px',height:ph+'px'});screen.width=Math.round(pw*dpr);screen.height=Math.round(ph*dpr);
+  const right=w-Math.max(sr,14),left=Math.max(sl,14),x=right-40*k,y=h-Math.max(sb,14)-44*k;
+  const at={use:[x,y],run:[x-74*k,y+10*k],take:[x-60*k,y-54*k],drop:[x+4*k,y-74*k],next:[x,y-144*k],lookout:[x-66*k,y-118*k],sleep:[x-122*k,y-38*k],menu:[left+22*k,top],pause:[left+74*k,top]};
+  for(let i=0;i<4;i++)at['p'+(i+1)]=[tall&&w<700?right-22-(3-i)*52:w/2+(i-1.5)*52*k,top];
+  for(const id in at){const o=buttons[id],d=o.size*k;Object.assign(o.el.style,{width:d+'px',height:d+'px',left:at[id][0]-d/2+'px',top:at[id][1]-d/2+'px'})}
+  const t=$('title').style;if(spare>150){t.top=y0+ph+18+'px';t.bottom='auto'}else{t.top='auto';t.bottom=Math.max(sb,10)+'px'}
+  if(alive)draw();
+}
+
+/* Outside of the buttons: a floating stick on the left, and taps on the picture */
+const R=52,base=$('base'),knob=$('knob');let stick=null;
+function endStick(){stick=null;base.style.display=knob.style.display='none';if(alive)e.ce_set_stick(0,0)}
+const tap=(x,y)=>guard(()=>e.ce_tap((x-picture.x)*W/picture.w,(y-picture.y)*H/picture.h));
+root.addEventListener('pointerdown',x=>{
+  if(x.target.closest('button'))return;x.preventDefault();padOff=false;
+  if(!stick&&status[0]===PLAYING&&x.clientX<root.clientWidth*.45)stick={id:x.pointerId,x:x.clientX,y:x.clientY,t:x.timeStamp,moved:false};
+  else tap(x.clientX,x.clientY)});
+addEventListener('pointermove',x=>{
+  if(!stick||x.pointerId!==stick.id)return;
+  let dx=x.clientX-stick.x,dy=x.clientY-stick.y,l=Math.hypot(dx,dy);if(!stick.moved&&l<8)return;stick.moved=true;
+  if(l>R){stick.x+=dx*(1-R/l);stick.y+=dy*(1-R/l);dx=x.clientX-stick.x;dy=x.clientY-stick.y}
+  Object.assign(base.style,{display:'block',left:stick.x+'px',top:stick.y+'px'});Object.assign(knob.style,{display:'block',left:x.clientX+'px',top:x.clientY+'px'});
+  if(alive)e.ce_set_stick(dx/R,dy/R)});
+addEventListener('pointerup',x=>{if(!stick||x.pointerId!==stick.id)return;const s=stick;endStick();if(!s.moved&&x.timeStamp-s.t<300)tap(s.x,s.y)});
+addEventListener('pointercancel',x=>{if(stick&&x.pointerId===stick.id)endStick()});
+for(const t of['touchmove','gesturestart','contextmenu','dblclick'])document.addEventListener(t,x=>{if(!x.target.closest('dialog'))x.preventDefault()},{passive:false});
+function releaseAll(){endStick();for(const id in buttons)buttons[id].release();arrows.fill(0);if(alive)e.ce_release_all()}
+
+function showStatus(){
+  const s=Array.from(new Int32Array(mem.buffer,e.web_status(),23));
+  if(s.join()===status.join()&&showStatus.off===padOff)return;
+  const old=status[0];status=s;showStatus.off=padOff;
+  const playing=s[0]===PLAYING;pad.hidden=!playing||padOff;
+  if(!playing&&old===PLAYING)releaseAll();
+  if((s[0]===TITLE)!==(old===TITLE)){$('title').style.display=s[0]===TITLE?'flex':'none';$('continue').hidden=!e.ce_can_continue()}
+  if(!playing)return;
+  const gone=s[19+s[1]],on=(id,ok,lit)=>{const c=buttons[id].el;c.classList.toggle('off',!ok);c.disabled=!ok;c.classList.toggle('lit',!!lit)};
+  for(let i=0;i<4;i++){const o=buttons['p'+(i+1)];sprite(o,s[11+i],2);o.el.classList.toggle('lit',i===s[1]);o.el.classList.toggle('alarm',!!s[15+i]&&!s[19+i])}
+  on('use',!gone&&!s[7]);on('run',!gone&&!s[9]&&!s[7],s[8]);buttons.run.label.textContent=s[8]?'Walk':'Run';
+  on('take',!gone&&s[5],!gone&&s[5]);on('drop',!gone&&s[3]&&!s[9]);on('next',!gone);sprite(buttons.next,s[2],1.4);
+  buttons.next.label.textContent=s[4]>1?'×'+s[4]:s[3]?'Next':'Empty';on('lookout',!gone&&!s[7],s[10]);
+  buttons.sleep.el.hidden=!!gone||!s[6];buttons.sleep.label.textContent=s[7]?'Wake':'Sleep';
+}
+
+/* Keyboard */
+const arrows=[0,0,0,0],KEYS={Space:'use',Enter:'use',Escape:'menu',KeyP:'pause',KeyR:'run',KeyT:'take',KeyD:'drop',KeyQ:'prev',KeyE:'next',KeyL:'lookout',KeyS:'sleep',Digit1:'p1',Digit2:'p2',Digit3:'p3',Digit4:'p4'};
+function key(x,down){
+  if(document.querySelector('dialog[open]')||x.metaKey||x.ctrlKey||x.target.closest?.('.p'))return;
+  const a=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].indexOf(x.code);
+  if(a>=0){x.preventDefault();if(status[0]===MENU||!down){if(a>1)set(a===2?B.take:B.drop,down)}if(status[0]!==MENU){arrows[a]=down;if(alive)e.ce_set_stick(arrows[1]-arrows[0],arrows[3]-arrows[2])}return}
+  const b=KEYS[x.code];if(b===undefined||x.repeat)return;x.preventDefault();host(B[b],down)}
+addEventListener('keydown',x=>key(x,1));addEventListener('keyup',x=>key(x,0));
+function host(b,down){if(status[0]===TITLE){if(down&&b===B.use)start()}else set(b,down)}
+
+/* Game controllers, with the same layout as the desktop version */
+const MAP=['use','cancel','sleep',null,'pprev','pnext','lookout','run','pause','menu',null,null,'take','drop','prev','next'];let held=[],moved=false;
+function pollPads(){
+  let g;try{g=[...navigator.getGamepads()].find(p=>p&&p.mapping==='standard')}catch(_){}
+  if(!g)return;
+  MAP.forEach((id,i)=>{const d=!!g.buttons[i]?.pressed;if(id&&d!==!!held[i]){held[i]=d;padOff=true;host(B[id],d)}});
+  const x=g.axes[0],y=g.axes[1],m=Math.hypot(x,y)>.3;if(m||moved){if(m)padOff=true;e.ce_set_stick(m?x:0,m?y:0)}moved=m;
+}
+
+/* ---- Title screen ---- */
+function start(){guard(()=>{if(!e.ce_can_continue()||!e.ce_continue())e.ce_new_game()})}
+$('continue').onclick=start;
+$('new').onclick=()=>guard(()=>e.ce_can_continue()?$('confirm').showModal():e.ce_new_game());
+$('yes').onclick=()=>{$('confirm').close();guard(()=>e.ce_new_game())};$('no').onclick=()=>$('confirm').close();
+$('how').onclick=()=>$('help').showModal();$('close').onclick=()=>$('help').close();
+
+/* ---- Main loop, leaving and coming back ---- */
+let last=0,lastSave=0;
+function frame(now){
+  requestAnimationFrame(frame);
+  if(!alive||document.hidden){last=0;return}
+  const t=last?(now-last)/1000:1/60;last=now;
+  guard(()=>{pollPads();if(e.ce_advance(t))draw();if(e.ce_error())return stop();feedAudio();showStatus();
+    if(status[0]===PLAYING&&now-lastSave>60000){if(lastSave)e.ce_autosave();lastSave=now}
+    storeUserFiles()});
+}
+let away=false;
+function leave(){if(!alive||away)return;away=true;releaseAll();guard(()=>{e.ce_autosave();storeUserFiles()});if(audio)audio.suspend().catch(()=>{})}
+function back(){if(!away)return;away=false;last=0;wakeAudio();if(status[0]===PLAYING)press(B.pause)}
+document.addEventListener('visibilitychange',()=>document.hidden?leave():back());
+addEventListener('pagehide',leave);addEventListener('pageshow',back);addEventListener('blur',releaseAll);
+addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,250));
+
+(async()=>{
+  try{
+    const env={web_time:localTime,web_throw(){throw new Error('The engine stopped')}};
+    const {instance}=await WebAssembly.instantiate(bytes($('engine').textContent),{env,wasi_snapshot_preview1:wasi});
+    e=instance.exports;mem=e.memory;if(e._initialize)e._initialize();
+    const files=JSON.parse($('data').textContent);for(const n in files)addFile(n,bytes(files[n]),0,0);
+    $('engine').remove();$('data').remove();loadUserFiles();
+    if(!e.web_init(Math.random()*0x7fffffff|0))return stop();
+    alive=true;setUpDisplay();layout();$('message').hidden=true;requestAnimationFrame(frame);
+  }catch(x){console.error(x);stop()}
+})();
+if('serviceWorker' in navigator&&location.hostname.endsWith('.github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
