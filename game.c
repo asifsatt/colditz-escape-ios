@@ -42,6 +42,13 @@
 #include "conf.h"
 
 
+// Forward declaration
+void prisoner_killed(uint32_t p);
+void clear_pursuit(uint32_t p);
+void reset_guards_in_pursuit(uint32_t p);
+// From main.c
+extern void restore_params(uint32_t param);
+
 /* Some more globals */
 uint8_t     obs_to_sprite[NB_OBS_TO_SPRITE];
 uint8_t     remove_props[CMP_MAP_WIDTH][CMP_MAP_HEIGHT];
@@ -487,6 +494,8 @@ void newgame_init()
 
     // Reset the room props & animations
     init_animations = true;
+    can_consume_key = true;
+    nb_animations = 0;
     set_room_props();
 
     // Reinit the time markers;
@@ -503,20 +512,86 @@ void newgame_init()
 
 /*
  *	SAVE AND LOAD FUNCTIONS
+ *
+ *	v1.4 savegames start with a signature. The ones from v1.3 or earlier have none, and hold
+ *	raw function pointers, which are meaningless once the program has been restarted.
  */
-#define SAVE_SINGLE(el)  if (fwrite(&el, sizeof(el), 1, fd) != 1) return false
-#define SAVE_ARRAY(ar)   if (fwrite(ar, sizeof(ar[0]), SIZE_A(ar), fd) != SIZE_A(ar)) return false;
-#define SAVE_BUFFER(buf) if (fwrite(fbuffer[buf], 1, fsize[buf], fd) !=  fsize[buf]) return false;
-#define LOAD_SINGLE(el)  if (fread(&el, sizeof(el), 1 , fd) != 1) return false
-#define LOAD_ARRAY(ar)   if (fread(ar, sizeof(ar[0]), SIZE_A(ar), fd) != SIZE_A(ar)) return false;
-#define LOAD_BUFFER(buf) if (fread(fbuffer[buf], 1, fsize[buf], fd) !=  fsize[buf]) return false;
-bool save_game(char* save_name)
+#define SAVE_SIGNATURE		"CLDZSAV2"
+#define SAVE_SIGNATURE_LEN	8
+#define SAVE_SINGLE(el)  ok = ok && (fwrite(&el, sizeof(el), 1, fd) == 1)
+#define SAVE_ARRAY(ar)   ok = ok && (fwrite(ar, sizeof(ar[0]), SIZE_A(ar), fd) == SIZE_A(ar))
+#define SAVE_BUFFER(buf) ok = ok && (fwrite(fbuffer[buf], 1, fsize[buf], fd) == fsize[buf])
+#define LOAD_SINGLE(el)  ok = ok && (fread(&el, sizeof(el), 1 , fd) == 1)
+#define LOAD_ARRAY(ar)   ok = ok && (fread(ar, sizeof(ar[0]), SIZE_A(ar), fd) == SIZE_A(ar))
+#define LOAD_BUFFER(buf) ok = ok && (fread(fbuffer[buf], 1, fsize[buf], fd) == fsize[buf])
+
+typedef void (*event_function)(uint32_t);
+// Everything that can be pending as an event or at the end of an animation.
+// Savegames contain indexes into this table, so only ever add to its end.
+static const event_function pending_function[] = {
+    NULL, restore_params, prisoner_killed, toggle_exit, clear_pursuit, reset_guards_in_pursuit };
+
+typedef struct
+{
+    uint64_t expiration_time;
+    uint32_t parameter;
+    uint32_t function_id;
+} s_saved_event;
+
+static uint32_t function_to_id(event_function f)
+{
+    uint32_t i;
+    for (i=0; i<SIZE_A(pending_function); i++)
+        if (pending_function[i] == f)
+            return i;
+    perr("save_game: unknown pending function\n");
+    return 0;
+}
+
+// Size of a savegame, not including the signature and events
+static long savegame_size()
 {
     int i;
+    long size = sizeof(current_nation) + sizeof(palette_index) + sizeof(hours_digit_h) + sizeof(hours_digit_l) +
+        sizeof(minutes_digit_h) + sizeof(minutes_digit_l) + sizeof(next_timed_event_ptr) + sizeof(authorized_ptr) +
+        sizeof(game_time) + sizeof(last_ctime) + sizeof(last_atime) + sizeof(last_ptime) +
+        sizeof(guybrush) + sizeof(p_event) + sizeof(selected_prop) + sizeof(props);
+    for (i=0; i<NB_FILES_TO_SAVE; i++)
+        size += fsize[i];
+    return size;
+}
 
-    if ((fd = fopen(save_name, "wb")) == NULL)
+bool save_game(char* save_name)
+{
+    static s_guybrush saved_guy[NB_GUYBRUSHES];
+    static s_saved_event saved_event[NB_EVENTS];
+    const char tmp_name[] = "colditz.tmp";
+    bool ok = true;
+    int i;
+
+    // Doors that are in the middle of opening can't be saved, so complete them
+    finish_door_animations();
+
+    // Convert the function pointers to something that will survive a restart
+    memcpy(saved_guy, guybrush, sizeof(guybrush));
+    for (i=0; i<NB_GUYBRUSHES; i++)
+    {
+        saved_guy[i].animation.end_of_ani_function = NULL;
+        saved_guy[i].animation.end_of_ani_function = (event_function)(uintptr_t)
+            function_to_id(guybrush[i].animation.end_of_ani_function);
+    }
+    for (i=0; i<NB_EVENTS; i++)
+    {
+        saved_event[i].function_id = function_to_id(events[i].function);
+        saved_event[i].parameter = events[i].parameter;
+        saved_event[i].expiration_time = events[i].expiration_time;
+    }
+
+    // Use a temporary file, so that we never leave a truncated savegame behind
+    if ((fd = fopen(tmp_name, "wb")) == NULL)
         return false;
 
+    ok = (fwrite(SAVE_SIGNATURE, 1, SAVE_SIGNATURE_LEN, fd) == SAVE_SIGNATURE_LEN);
     // Save the current nation
     SAVE_SINGLE(current_nation);
     SAVE_SINGLE(palette_index);
@@ -531,24 +606,52 @@ bool save_game(char* save_name)
     SAVE_SINGLE(last_atime);
     SAVE_SINGLE(last_ptime);
 
-    SAVE_ARRAY(guybrush);
+    SAVE_ARRAY(saved_guy);
     SAVE_ARRAY(p_event);
     SAVE_ARRAY(selected_prop);
     for (i=0; i<NB_NATIONS; i++)
-        SAVE_ARRAY(props[i])
+        SAVE_ARRAY(props[i]);
     for (i=0; i<NB_FILES_TO_SAVE; i++)
         SAVE_BUFFER(i);
+    SAVE_ARRAY(saved_event);
 
-    fclose(fd);
-    return true;
-
+    ok = (fclose(fd) == 0) && ok;
+    fd = NULL;
+    if (ok)
+    {
+        remove(save_name);	// Windows won't rename over an existing file
+        ok = (rename(tmp_name, save_name) == 0);
+    }
+    if (!ok)
+        remove(tmp_name);
+    return ok;
 }
 
 bool load_game(char* load_name)
 {
+    static s_saved_event saved_event[NB_EVENTS];
+    char signature[SAVE_SIGNATURE_LEN];
+    bool ok = true, legacy;
+    uint32_t id;
+    long size;
     int i,j;
+
     if ((fd = fopen(load_name, "rb")) == NULL)
         return false;
+
+    // Validate the file before we touch anything
+    legacy = (fread(signature, 1, SAVE_SIGNATURE_LEN, fd) != SAVE_SIGNATURE_LEN) ||
+        (memcmp(signature, SAVE_SIGNATURE, SAVE_SIGNATURE_LEN) != 0);
+    fseek(fd, 0, SEEK_END);
+    size = ftell(fd);
+    if (size != savegame_size() + (legacy?0:(long)(SAVE_SIGNATURE_LEN + sizeof(saved_event))))
+    {
+        perr("load_game: '%s' is damaged or incompatible\n", load_name);
+        fclose(fd);
+        fd = NULL;
+        return false;
+    }
+    fseek(fd, legacy?0:SAVE_SIGNATURE_LEN, SEEK_SET);
 
     LOAD_SINGLE(current_nation);
     LOAD_SINGLE(palette_index);
@@ -567,14 +670,51 @@ bool load_game(char* load_name)
     LOAD_ARRAY(p_event);
     LOAD_ARRAY(selected_prop);
     for (i=0; i<NB_NATIONS; i++)
-        LOAD_ARRAY(props[i])
+        LOAD_ARRAY(props[i]);
     for (i=0; i<NB_FILES_TO_SAVE; i++)
         LOAD_BUFFER(i);
 
+    memset(saved_event, 0, sizeof(saved_event));
+    if (!legacy)
+        LOAD_ARRAY(saved_event);
+    fclose(fd);
+    fd = NULL;
+    if (current_nation >= NB_NATIONS)
+    {
+        current_nation = BRITISH;
+        ok = false;
+    }
+
+    // Restore the pending functions
+    for (i=0; i<NB_GUYBRUSHES; i++)
+    {
+        if (legacy)
+        {
+            if (guybrush[i].animation.end_of_ani_function != NULL)
+            {	// We can't tell what this was, but we can work out what needs to happen
+                guybrush[i].animation.end_of_ani_function = NULL;
+                if ((i < NB_NATIONS) && (guybrush[i].state & STATE_SHOT))
+                    prisoner_killed(i);
+                else
+                    guybrush[i].state &= ~(STATE_MOTION|STATE_ANIMATED|STATE_KNEELING);
+                guybrush[i].reset_animation = true;
+            }
+            continue;
+        }
+        id = (uint32_t)(uintptr_t)guybrush[i].animation.end_of_ani_function;
+        guybrush[i].animation.end_of_ani_function = (id < SIZE_A(pending_function))?pending_function[id]:NULL;
+    }
+    for (i=0; i<NB_EVENTS; i++)
+    {
+        id = saved_event[i].function_id;
+        events[i].function = (id < SIZE_A(pending_function))?pending_function[id]:NULL;
+        events[i].parameter = saved_event[i].parameter;
+        events[i].expiration_time = saved_event[i].expiration_time;
+    }
+    // Any door that was opening was completed when saving
+    can_consume_key = true;
 
     // clear a few arrays
-    for (i=0; i< NB_EVENTS; i++)
-        events[i].function = NULL;
     for (i=0; i<CMP_MAP_WIDTH; i++)
         for (j=0; j<CMP_MAP_HEIGHT; j++)
             remove_props[i][j] = 0;
@@ -589,16 +729,19 @@ bool load_game(char* load_name)
     cells_to_wGRAB(fbuffer[CELLS],rgbCells);
     sprites_to_wGRAB();
 
-    // Reset the room props & animations
-    init_animations = true;
+    // Reset the room props & animations. NB: we can't use init_animations here, as it would
+    // cancel the functions we just restored
+    init_animations = false;
+    reset_room_animations();
     set_room_props();
 
     // Update time
     t_last = mtime();
+    // A status message from the previous game must not linger
+    t_status_message_timeout = 0;
+    status_message_priority = 0;
 
-    fclose(fd);
-
-    return true;
+    return ok;
 }
 
 
@@ -745,8 +888,9 @@ void crm_set_overlays(int16_t x, int16_t y, uint16_t current_tile)
 
         if (current_tile == FIREPLACE_TILE)
         {	// The fireplace is the only animated overlay we need to handle beside exits
-            if (init_animations)
-            {	// Setup animated tiles, if any
+            if (currently_animated[0] < 0)
+            {	// Setup animated tiles, if any. NB: don't rely on init_animations for this, as we
+                // may be looking at a different room because we switched to another prisoner
                 currently_animated[0] = nb_animations;
                 animations[nb_animations].index = FIREPLACE_ANI;
                 animations[nb_animations].framecount = 0;
@@ -1198,6 +1342,19 @@ static __inline uint32_t get_base_ani_index(int i)
 }
 
 
+// Go back to the default animation for a prisoner or guard
+static __inline void set_base_animation(int i)
+{
+    // If we are cutting the shot animation short, we still need to register the death
+    if (guy(i).animation.end_of_ani_function == prisoner_killed)
+        prisoner_killed(guy(i).animation.end_of_ani_parameter);
+    guy(i).animation.index = get_base_ani_index(i);
+    guy(i).animation.framecount = 0;
+    guy(i).animation.end_of_ani_function = NULL;
+    guy(i).reset_animation = false;
+}
+
+
 // Places individuals on the map
 void add_guybrushes()
 {
@@ -1208,10 +1365,7 @@ uint8_t i, sid;
     {	// Set the animation for our prisoner
         if (in_tunnel)
             prisoner_speed = 1;
-        prisoner_ani.index = get_base_ani_index(current_nation);
-        prisoner_ani.framecount = 0;
-        prisoner_ani.end_of_ani_function = NULL;
-        guy(current_nation).reset_animation = false;
+        set_base_animation(current_nation);
     }
 
     // Always display our main guy
@@ -1282,10 +1436,7 @@ uint8_t i, sid;
         // First we check if the relevant guy's animation was ever initialized
         if (guy(i).reset_animation)
         {	// We need to initialize that guy's animation
-            guy(i).animation.index = get_base_ani_index(i);
-            guy(i).animation.framecount = 0;
-            guy(i).animation.end_of_ani_function = NULL;
-            guy(i).reset_animation = false;
+            set_base_animation(i);
         }
 
         // OK, now we're good to add the overlay sprite
@@ -2532,8 +2683,41 @@ bool check_guard_footprint(uint8_t g, int16_t dx, int16_t d2y)
 
 
 // Called when switching prisoner
+// Complete any door opening that is still in progress. The door handling relies on globals
+// that are only valid for the current prisoner in his current room, so this must be called
+// before either of those change
+void finish_door_animations()
+{
+    int i;
+
+    for (i=0; i<nb_animations; i++)
+        if (animations[i].end_of_ani_function == toggle_exit)
+        {
+            animations[i].end_of_ani_function = NULL;
+            toggle_exit(animations[i].end_of_ani_parameter);
+        }
+    for (i=0; i<NB_EVENTS; i++)
+        if (events[i].function == toggle_exit)
+        {
+            events[i].function = NULL;
+            toggle_exit(events[i].parameter);
+        }
+}
+
+// Forget about the doors and fireplaces of the room we were displaying
+void reset_room_animations()
+{
+    int i;
+
+    for (i=0; i<MAX_CURRENTLY_ANIMATED; i++)
+        currently_animated[i] = -1;
+    nb_animations = 0;
+}
+
 void switch_nation(uint8_t new_nation)
 {
+    finish_door_animations();
+    reset_room_animations();
     // if there was any end of ani function, execute it
     if (prisoner_ani.end_of_ani_function != NULL)
     {	// execute the end of animation function (toggle exit)
@@ -2560,6 +2744,8 @@ void switch_room(int16_t exit_nr, bool tunnel_io)
     bool found;
     int16_t pixel_x, pixel_y;
     uint8_t bit_index;
+
+    finish_door_animations();
 
     // Let's get through
     if (is_outside)

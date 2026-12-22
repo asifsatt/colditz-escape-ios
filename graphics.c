@@ -34,7 +34,7 @@
 
 #define GLEW_STATIC
 // On non-PSP systems, we'll use Glew for the OpenGL shader extension
-#if !defined(PSP)
+#if !defined(PSP) && !defined(COLDITZ_EMBEDDED)
 #include "GL/glew.h"
 #endif
 #include <GL/glut.h>
@@ -76,16 +76,30 @@ uint8_t     overlay_index;
 int  selected_menu_item, selected_menu;
 char save_list[NB_SAVEGAMES][20];
 char* menus[NB_MENUS][NB_MENU_ITEMS] = {
-    {" MAIN MENU", "", "", "BACK TO GAME", "RESET GAME", "SAVE", "LOAD", "OPTIONS", "", "EXIT GAME"} ,
-    {" OPTIONS MENU", "", "", "BACK TO MAIN MENU", "FULLSCREEN     ", "VSYNC          ",
+    {" MAIN MENU", "", "", "BACK TO GAME", "RESET GAME", "SAVE", "LOAD", "OPTIONS", "",
+#if defined(COLDITZ_EMBEDDED)
+     "TITLE SCREEN"} ,
+#else
+     "EXIT GAME"} ,
+#endif
+    {" OPTIONS MENU", "", "", "BACK TO MAIN MENU",
+#if defined(COLDITZ_EMBEDDED)
+     "SOUND          ", "HAPTICS        ",
+#else
+     "FULLSCREEN     ", "VSYNC          ",
+#endif
      "GFX SMOOTHING  ", "PICTURE CORNERS", "ENHANCEMENTS   ", "ORIGINAL MODE  " },
      // The save slots of the following menus will be filled at runtime
     {" SAVE MENU", "", "", "BACK TO MAIN MENU", NULL, NULL, NULL, NULL, NULL, NULL},
     {" LOAD MENU", "", "", "BACK TO MAIN MENU", NULL, NULL, NULL, NULL, NULL, NULL} };
 char* on_off[3] = { "", ":ON", ":OFF"};
+#if defined(COLDITZ_EMBEDDED)
+char* smoothing[NB_SCALE_MODES] = { ":SHARP", ":SMOOTH", ":5XBR" };
+#else
 char* smoothing[2+NB_SHADERS] = { ":NONE", ":LINEAR", ":HQ2X", ":HQ4X", ":5XBR", ":SABR" };
+#endif
 
-#if !defined(PSP)
+#if !defined(PSP) && !defined(COLDITZ_EMBEDDED)
 GLuint shader_program[NB_SHADERS];	// Shader Program for zoom
 #endif
 
@@ -94,7 +108,7 @@ bool  enabled_menus[NB_MENUS][NB_MENU_ITEMS] = {
 #if defined(PSP)
     // Options like linear interprolation and fullscreen don't make sense on PSP
     { 0, 0, 0, 1, 0, 0, 0, 1, 1, 1 },
-#elif defined (__linux__) || defined (__APPLE__)
+#elif (defined (__linux__) || defined (__APPLE__)) && !defined(COLDITZ_EMBEDDED)
     // No VSYNC on Linux or OSX
     { 0, 0, 0, 1, 1, 0, 1, 1, 1, 1 },
 #else
@@ -182,7 +196,7 @@ static const uint16_t props_tile [0x213] = {
 /*
  * OpenGL 2.0 Shader functions
  */
-#if !defined(PSP)
+#if !defined(PSP) && !defined(COLDITZ_EMBEDDED)
 // Print GLSL compilation log errors
 void printLog(GLuint obj)
 {
@@ -1484,6 +1498,7 @@ void display_panel()
 // Here is the long sought after "zooming the ****ing 2D colour buffer" function.
 // What a Â£$%^&*&^ing bore!!! And none of this crap works on PSP anyway unless you
 // waste space in power of two sizes
+#if !defined(COLDITZ_EMBEDDED)	// the host does the scaling
 void rescale_buffer()
 {
 // using the buffer as a texture, is the ONLY WAY I COULD FIND TO GET A ZOOM
@@ -1550,6 +1565,8 @@ void rescale_buffer()
     }
 }
 
+
+#endif
 
 // Knowing the current FPS is useful for troubleshooting
 void display_fps(uint64_t frames_duration, uint64_t nb_frames)
@@ -1646,7 +1663,7 @@ void display_menu_screen()
         {
             for (i=0; (c = menus[selected_menu][line][i]); i++)
             {
-                display_sprite((float)(line_start+16*i), (float)(32+16*line),
+                display_sprite((float)(line_start+16*i), (float)(MENU_TOP+MENU_PITCH*line),
                     2.0f*PANEL_CHARS_W, 2.0f*PANEL_CHARS_CORRECTED_H, chars_texid[c-0x20]);
             }
         }
@@ -1657,8 +1674,8 @@ void display_menu_screen()
         {
             if (line == MENU_SMOOTHING)
             {	// This one has multiple values
-                for (j=0; (c = smoothing[opt_gl_smoothing][j]); i++,j++)
-                    display_sprite((float)(line_start+16*i), (float)(32+16*line),
+                for (j=0; (c = smoothing[((unsigned int)opt_gl_smoothing<SIZE_A(smoothing))?opt_gl_smoothing:0][j]); i++,j++)
+                    display_sprite((float)(line_start+16*i), (float)(MENU_TOP+MENU_PITCH*line),
                         2.0f*PANEL_CHARS_W, 2.0f*PANEL_CHARS_CORRECTED_H, chars_texid[c-0x20]);
             }
             else
@@ -1669,12 +1686,21 @@ void display_menu_screen()
                 case MENU_ENHANCEMENTS:
                     on_off_index = opt_enhanced_guards?1:2;
                     break;
+#if defined(COLDITZ_EMBEDDED)
+                case MENU_HAPTICS:
+                    on_off_index = opt_haptics?1:2;
+                    break;
+                case MENU_SOUND:
+                    on_off_index = opt_sound?1:2;
+                    break;
+#else
                 case MENU_VSYNC:
                     on_off_index = opt_vsync?1:2;
                     break;
                 case MENU_FULLSCREEN:
                     on_off_index = opt_fullscreen?1:2;
                     break;
+#endif
                 case MENU_PICTURE_CORNERS:
                     on_off_index = opt_picture_corners?1:2;
                     break;
@@ -1686,14 +1712,14 @@ void display_menu_screen()
                     break;
                 }
                 for (j=0; (c = on_off[on_off_index][j]); i++,j++)
-                    display_sprite((float)(line_start+16*i), (float)(32+16*line),
+                    display_sprite((float)(line_start+16*i), (float)(MENU_TOP+MENU_PITCH*line),
                         2.0f*PANEL_CHARS_W, 2.0f*PANEL_CHARS_CORRECTED_H, chars_texid[c-0x20]);
             }
         }
     }
     // Selection cursor
     glColor4f(1.0f, 1.0f, 1.0f, 1.0f-fade_value+MIN_MENU_FADE);
-    display_sprite((float)(line_start-20), (float)(32+16*selected_menu_item),
+    display_sprite((float)(line_start-20), (float)(MENU_TOP+MENU_PITCH*selected_menu_item),
         2.0f*PANEL_CHARS_W, 2.0f*PANEL_CHARS_CORRECTED_H, chars_texid[MENU_MARKER]);
 
     // Display our blurb
@@ -1730,9 +1756,11 @@ void create_pause_screen()
     h = powerize(PSP_SCR_HEIGHT/2 - 2*SPACER);
     x = PSP_SCR_WIDTH/4 + SPACER;
     y = PSP_SCR_HEIGHT/4 + NORTHWARD_HO + 16 + SPACER;
+    finish_door_animations();
     for (i=0; i<NB_NATIONS; i++)
     {
         current_nation = i;
+        reset_room_animations();
         prisoner_state &= ~(STATE_MOTION|STATE_ANIMATED);
         prisoner_reset_ani = true;
         t_status_message_timeout = 0;
@@ -2060,6 +2088,9 @@ bool load_raw_rgb(s_tex* tex, uint8_t pixel_size)
     }
 
     fclose(fd);
+
+    // The rows past the end of the image do get displayed, so don't leave garbage there
+    memset(line_start, 0, powerized_line_size*(powerize(tex->h)-tex->h));
 
     glBindTexture(GL_TEXTURE_2D, tex->texid);
     glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);

@@ -122,6 +122,7 @@ static __inline void consume_prop()
  *	Global variables
  */
 extern uint8_t		nb_animations;
+extern int			currently_animated[MAX_ANIMATIONS];
 extern uint8_t      nb_escaped;
 extern s_animation	animations[MAX_ANIMATIONS];
 extern s_guybrush	guybrush[NB_GUYBRUSHES];
@@ -143,6 +144,8 @@ void toggle_exit(uint32_t exit_nr);
 int16_t check_footprint(int16_t dx, int16_t d2y);
 int16_t check_tunnel_io();
 bool check_guard_footprint(uint8_t g, int16_t dx, int16_t d2y);
+void finish_door_animations();
+void reset_room_animations();
 void switch_nation(uint8_t new_nation);
 void switch_room(int16_t exit, bool tunnel_io);
 void fix_files(bool reload);

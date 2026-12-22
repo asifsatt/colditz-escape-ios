@@ -1,0 +1,34 @@
+name: iOS
+
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Run the engine tests
+      run: CC=gcc port/tests/run_tests.sh
+
+  build:
+    runs-on: macos-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Build without signing
+      run: |
+        xcodebuild -project ios/ColditzEscape.xcodeproj -scheme ColditzEscape -configuration Release \
+          -destination 'generic/platform=iOS' -derivedDataPath build \
+          CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+
+    # Unsigned: a sideloading tool has to sign it before it can be installed
+    - name: Package
+      run: |
+        mkdir Payload
+        cp -R build/Build/Products/Release-iphoneos/ColditzEscape.app Payload/
+        zip -qry ColditzEscape-unsigned.ipa Payload
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: ColditzEscape-iOS
+        path: ColditzEscape-unsigned.ipa

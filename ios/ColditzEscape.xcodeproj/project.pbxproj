@@ -1,0 +1,789 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0973BFC3E35410DFEDBD5C3F = {
+			isa = PBXBuildFile;
+			fileRef = F7C067949C88CA0FF85113D0;
+		};
+		0ED24F704DC51AED80D4E70C = {
+			isa = PBXBuildFile;
+			fileRef = 74826E310F5AF8E73323B492;
+		};
+		13D2D6B323F7F7F3B1F171BD = {
+			isa = PBXBuildFile;
+			fileRef = 20D5796FFC2BCBB23F800812;
+		};
+		230A3436003CE89C8CBA149B = {
+			isa = PBXBuildFile;
+			fileRef = 2548F170FFF84842ED096C23;
+		};
+		253B14D99F7BE79A94C58AED = {
+			isa = PBXBuildFile;
+			fileRef = F30AC95041FEE562B50FB24E;
+		};
+		3406BEE9E6BA62DCF4F3B889 = {
+			isa = PBXBuildFile;
+			fileRef = A67AE201FA6BF6A576057510;
+		};
+		3956D656A745D6C374D4F343 = {
+			isa = PBXBuildFile;
+			fileRef = 676CEB4CD7C3EEBE6A5C441B;
+		};
+		3BFB6A871D9FD2D290A1F350 = {
+			isa = PBXBuildFile;
+			fileRef = CC08DB8AB73FEB8EECE80D41;
+		};
+		43C6075469220850405D7A94 = {
+			isa = PBXBuildFile;
+			fileRef = 98CF36F7B0F9292C1697B9AA;
+		};
+		534AA5010C13CEA56846D061 = {
+			isa = PBXBuildFile;
+			fileRef = 8295D18A925AAE9F1AE4203A;
+		};
+		539EAC9A7ACD9F5E1DADDB2B = {
+			isa = PBXBuildFile;
+			fileRef = 0AC7B0D1EA577093C377CB02;
+		};
+		5833F76D13B8E4EE57B40E89 = {
+			isa = PBXBuildFile;
+			fileRef = 62100B9C85CF213DD730ABF5;
+		};
+		626DA0C27BACCDE81FE58A6E = {
+			isa = PBXBuildFile;
+			fileRef = 082EBF0D112918B87BDA96BC;
+		};
+		65145F88C9B577E73188F5F2 = {
+			isa = PBXBuildFile;
+			fileRef = 9B6B0377D12FB549FA81CB03;
+		};
+		77A576D1982890FDE0FD33D3 = {
+			isa = PBXBuildFile;
+			fileRef = 2AA9C5FAFC8A2F9FA9329EC0;
+		};
+		7B97D411B800F17D3791B468 = {
+			isa = PBXBuildFile;
+			fileRef = 551D95307BB325BC2882B798;
+		};
+		88CFC086DFFCD22A77045F8E = {
+			isa = PBXBuildFile;
+			fileRef = D7F655924F1F6A3158FA54DA;
+		};
+		8AC6FE092F1CE128711EBCF4 = {
+			isa = PBXBuildFile;
+			fileRef = 21D845B1FC2443E793D17BC6;
+		};
+		92BDA03F159BD306351D76D0 = {
+			isa = PBXBuildFile;
+			fileRef = A00F972562BA5096D6C160DA;
+		};
+		9337D09FFCE4F602ECEEA4A6 = {
+			isa = PBXBuildFile;
+			fileRef = D03E4081C725915F0876A021;
+		};
+		9DBED09135AD534E4FC95F7E = {
+			isa = PBXBuildFile;
+			fileRef = 89873922399EFDA523D5F569;
+		};
+		B73829B1645534A625A88BA1 = {
+			isa = PBXBuildFile;
+			fileRef = 52E25D73079F1A776F5DAD75;
+		};
+		C7947794B3F27EE7DDC5591F = {
+			isa = PBXBuildFile;
+			fileRef = 749999275579AD9DB8D53843;
+		};
+		C828A01C2A1D6BBFB19E9FA4 = {
+			isa = PBXBuildFile;
+			fileRef = 6189C313C2ABCAD0C28AD4B1;
+		};
+		CA3EE88BE9655F01AE84E489 = {
+			isa = PBXBuildFile;
+			fileRef = E248C03D3904DC73E843715A;
+		};
+		D3395DE1EC79F85BC52BD737 = {
+			isa = PBXBuildFile;
+			fileRef = 79FFBCCB270354D3DF41618D;
+		};
+		D722F78AB47754082392D8C5 = {
+			isa = PBXBuildFile;
+			fileRef = 8E62692E828FBF8EA62192DD;
+		};
+		DCA0567249F9D2DD75823E1F = {
+			isa = PBXBuildFile;
+			fileRef = 9165BE6B88299FA75EDE05F8;
+		};
+		E37840449F591E7158047834 = {
+			isa = PBXBuildFile;
+			fileRef = 1472137550C899EAF985DC47;
+		};
+		E60C2ED10801C8D4FA65ED79 = {
+			isa = PBXBuildFile;
+			fileRef = 4679598BCFAE8B61F391550A;
+		};
+		F8DC4D6650105B41EA1E6F9D = {
+			isa = PBXBuildFile;
+			fileRef = 6025F6E0E8CE04938CF8E1DE;
+		};
+		F93EA12ADCDCB11EA7122A31 = {
+			isa = PBXBuildFile;
+			fileRef = 37A6918F5C957EDF065DAC65;
+		};
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		082EBF0D112918B87BDA96BC = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.c";
+			name = "embed.c";
+			path = "../port/embed.c";
+			sourceTree = "SOURCE_ROOT";
+		};
+		0AC7B0D1EA577093C377CB02 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.c";
+			name = "low-level.c";
+			path = "../low-level.c";
+			sourceTree = "SOURCE_ROOT";
+		};
+		1472137550C899EAF985DC47 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.c";
+			name = "soundplayer.c";
+			path = "../soundplayer.c";
+			sourceTree = "SOURCE_ROOT";
+		};
+		20D5796FFC2BCBB23F800812 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text";
+			name = "LICENSE.txt";
+			path = "../docs/licenses/GPL/LICENSE.txt";
+			sourceTree = "SOURCE_ROOT";
+		};
+		21D845B1FC2443E793D17BC6 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.metal";
+			name = "Shaders.metal";
+			path = "App/Shaders.metal";
+			sourceTree = "SOURCE_ROOT";
+		};
+		2548F170FFF84842ED096C23 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.c";
+			name = "audio_mixer.c";
+			path = "../port/audio_mixer.c";
+			sourceTree = "SOURCE_ROOT";
+		};
+		2AA9C5FAFC8A2F9FA9329EC0 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.c";
+			name = "iniparser.c";
+			path = "../iniparser.c";
+			sourceTree = "SOURCE_ROOT";
+		};
+		37A6918F5C957EDF065DAC65 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.objc";
+			name = "HelpViewController.m";
+			path = "App/HelpViewController.m";
+			sourceTree = "SOURCE_ROOT";
+		};
+		3F983CA37C0E5B13DD07D77E = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.h";
+			name = "embed_internal.h";
+			path = "../port/embed_internal.h";
+			sourceTree = "SOURCE_ROOT";
+		};
+		4679598BCFAE8B61F391550A = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.objc";
+			name = "AudioOutput.m";
+			path = "App/AudioOutput.m";
+			sourceTree = "SOURCE_ROOT";
+		};
+		52E25D73079F1A776F5DAD75 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "folder.assetcatalog";
+			name = "Assets.xcassets";
+			path = "App/Assets.xcassets";
+			sourceTree = "SOURCE_ROOT";
+		};
+		551D95307BB325BC2882B798 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.c";
+			name = "dictionary.c";
+			path = "../dictionary.c";
+			sourceTree = "SOURCE_ROOT";
+		};
+		5ED014049376DA4938803D36 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.h";
+			name = "AppDelegate.h";
+			path = "App/AppDelegate.h";
+			sourceTree = "SOURCE_ROOT";
+		};
+		6025F6E0E8CE04938CF8E1DE = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.c";
+			name = "game.c";
+			path = "../game.c";
+			sourceTree = "SOURCE_ROOT";
+		};
+		6189C313C2ABCAD0C28AD4B1 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.c";
+			name = "softgl.c";
+			path = "../port/softgl.c";
+			sourceTree = "SOURCE_ROOT";
+		};
+		62100B9C85CF213DD730ABF5 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.c";
+			name = "graphics.c";
+			path = "../graphics.c";
+			sourceTree = "SOURCE_ROOT";
+		};
+		676CEB4CD7C3EEBE6A5C441B = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.c";
+			name = "conf.c";
+			path = "../conf.c";
+			sourceTree = "SOURCE_ROOT";
+		};
+		6BC29D4A42ADF2AC7600F30C = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.h";
+			name = "softgl.h";
+			path = "../port/softgl.h";
+			sourceTree = "SOURCE_ROOT";
+		};
+		74826E310F5AF8E73323B492 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "wrapper.framework";
+			name = "Metal.framework";
+			path = "System/Library/Frameworks/Metal.framework";
+			sourceTree = "SDKROOT";
+		};
+		749999275579AD9DB8D53843 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.c";
+			name = "main.c";
+			path = "../main.c";
+			sourceTree = "SOURCE_ROOT";
+		};
+		79FFBCCB270354D3DF41618D = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.objc";
+			name = "GameViewController.m";
+			path = "App/GameViewController.m";
+			sourceTree = "SOURCE_ROOT";
+		};
+		8295D18A925AAE9F1AE4203A = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.objc";
+			name = "Renderer.m";
+			path = "App/Renderer.m";
+			sourceTree = "SOURCE_ROOT";
+		};
+		89873922399EFDA523D5F569 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.objc";
+			name = "main.m";
+			path = "App/main.m";
+			sourceTree = "SOURCE_ROOT";
+		};
+		8E62692E828FBF8EA62192DD = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.objc";
+			name = "AppDelegate.m";
+			path = "App/AppDelegate.m";
+			sourceTree = "SOURCE_ROOT";
+		};
+		9165BE6B88299FA75EDE05F8 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "wrapper.framework";
+			name = "GameController.framework";
+			path = "System/Library/Frameworks/GameController.framework";
+			sourceTree = "SDKROOT";
+		};
+		98CF36F7B0F9292C1697B9AA = {
+			isa = PBXFileReference;
+			lastKnownFileType = "folder";
+			name = "Colditz Escape";
+			path = "../Colditz Escape";
+			sourceTree = "SOURCE_ROOT";
+		};
+		9B6B0377D12FB549FA81CB03 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.objc";
+			name = "ControlsView.m";
+			path = "App/ControlsView.m";
+			sourceTree = "SOURCE_ROOT";
+		};
+		A00F972562BA5096D6C160DA = {
+			isa = PBXFileReference;
+			lastKnownFileType = "wrapper.framework";
+			name = "AVFoundation.framework";
+			path = "System/Library/Frameworks/AVFoundation.framework";
+			sourceTree = "SDKROOT";
+		};
+		A67AE201FA6BF6A576057510 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.c";
+			name = "md5.c";
+			path = "../md5.c";
+			sourceTree = "SOURCE_ROOT";
+		};
+		BF3EBA1FD7301F03B5240D69 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.plist.xml";
+			name = "Info.plist";
+			path = "App/Info.plist";
+			sourceTree = "SOURCE_ROOT";
+		};
+		CC08DB8AB73FEB8EECE80D41 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.xml";
+			name = "PrivacyInfo.xcprivacy";
+			path = "App/PrivacyInfo.xcprivacy";
+			sourceTree = "SOURCE_ROOT";
+		};
+		D03E4081C725915F0876A021 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text";
+			name = "LICENSING.txt";
+			path = "../LICENSING.txt";
+			sourceTree = "SOURCE_ROOT";
+		};
+		D7F655924F1F6A3158FA54DA = {
+			isa = PBXFileReference;
+			lastKnownFileType = "wrapper.framework";
+			name = "QuartzCore.framework";
+			path = "System/Library/Frameworks/QuartzCore.framework";
+			sourceTree = "SDKROOT";
+		};
+		DF16B34000E649293D4E28BD = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.h";
+			name = "GameViewController.h";
+			path = "App/GameViewController.h";
+			sourceTree = "SOURCE_ROOT";
+		};
+		E248C03D3904DC73E843715A = {
+			isa = PBXFileReference;
+			lastKnownFileType = "wrapper.framework";
+			name = "UIKit.framework";
+			path = "System/Library/Frameworks/UIKit.framework";
+			sourceTree = "SDKROOT";
+		};
+		F30AC95041FEE562B50FB24E = {
+			isa = PBXFileReference;
+			lastKnownFileType = "wrapper.framework";
+			name = "MetalKit.framework";
+			path = "System/Library/Frameworks/MetalKit.framework";
+			sourceTree = "SDKROOT";
+		};
+		F51198C3EE492C05A688B206 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.h";
+			name = "AudioOutput.h";
+			path = "App/AudioOutput.h";
+			sourceTree = "SOURCE_ROOT";
+		};
+		F5BF48AA40CAD7891EB709FC = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.application";
+			includeInIndex = 0;
+			path = "ColditzEscape.app";
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		F7C067949C88CA0FF85113D0 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.c";
+			name = "getopt.c";
+			path = "../getopt.c";
+			sourceTree = "SOURCE_ROOT";
+		};
+		FBFD3DE0590A55214A18F8E6 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.h";
+			name = "glut.h";
+			path = "../port/GL/glut.h";
+			sourceTree = "SOURCE_ROOT";
+		};
+		FC459734FEE59733E1318C62 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.h";
+			name = "ControlsView.h";
+			path = "App/ControlsView.h";
+			sourceTree = "SOURCE_ROOT";
+		};
+		FCA6CC3F90693044B2F4106C = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.h";
+			name = "HelpViewController.h";
+			path = "App/HelpViewController.h";
+			sourceTree = "SOURCE_ROOT";
+		};
+		FD81127A6627737BD1352624 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.h";
+			name = "Renderer.h";
+			path = "App/Renderer.h";
+			sourceTree = "SOURCE_ROOT";
+		};
+		FDD276C9F6DDD2BF624E82FD = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.h";
+			name = "colditz_embed.h";
+			path = "../port/colditz_embed.h";
+			sourceTree = "SOURCE_ROOT";
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		3D05273C84D1D4A8E5632EF8 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				92BDA03F159BD306351D76D0,
+				DCA0567249F9D2DD75823E1F,
+				0ED24F704DC51AED80D4E70C,
+				253B14D99F7BE79A94C58AED,
+				88CFC086DFFCD22A77045F8E,
+				CA3EE88BE9655F01AE84E489,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		267AEBE1BACFD8AB573455B5 = {
+			isa = PBXGroup;
+			children = (
+				5ED014049376DA4938803D36,
+				DF16B34000E649293D4E28BD,
+				FC459734FEE59733E1318C62,
+				FCA6CC3F90693044B2F4106C,
+				FD81127A6627737BD1352624,
+				F51198C3EE492C05A688B206,
+				89873922399EFDA523D5F569,
+				8E62692E828FBF8EA62192DD,
+				79FFBCCB270354D3DF41618D,
+				9B6B0377D12FB549FA81CB03,
+				37A6918F5C957EDF065DAC65,
+				8295D18A925AAE9F1AE4203A,
+				4679598BCFAE8B61F391550A,
+				21D845B1FC2443E793D17BC6,
+				52E25D73079F1A776F5DAD75,
+				BF3EBA1FD7301F03B5240D69,
+				CC08DB8AB73FEB8EECE80D41,
+			);
+			name = "App";
+			sourceTree = "<group>";
+		};
+		2AC8BA37DAC32D5437812408 = {
+			isa = PBXGroup;
+			children = (
+				F5BF48AA40CAD7891EB709FC,
+			);
+			name = "Products";
+			sourceTree = "<group>";
+		};
+		4FDE07D038078294F37C5375 = {
+			isa = PBXGroup;
+			children = (
+				676CEB4CD7C3EEBE6A5C441B,
+				551D95307BB325BC2882B798,
+				6025F6E0E8CE04938CF8E1DE,
+				F7C067949C88CA0FF85113D0,
+				62100B9C85CF213DD730ABF5,
+				2AA9C5FAFC8A2F9FA9329EC0,
+				0AC7B0D1EA577093C377CB02,
+				749999275579AD9DB8D53843,
+				A67AE201FA6BF6A576057510,
+				1472137550C899EAF985DC47,
+			);
+			name = "Engine";
+			sourceTree = "<group>";
+		};
+		5A559843A90E30B141C300FB = {
+			isa = PBXGroup;
+			children = (
+				A00F972562BA5096D6C160DA,
+				9165BE6B88299FA75EDE05F8,
+				74826E310F5AF8E73323B492,
+				F30AC95041FEE562B50FB24E,
+				D7F655924F1F6A3158FA54DA,
+				E248C03D3904DC73E843715A,
+			);
+			name = "Frameworks";
+			sourceTree = "<group>";
+		};
+		78293C213848B86FA7E3E3C8 = {
+			isa = PBXGroup;
+			children = (
+				98CF36F7B0F9292C1697B9AA,
+				D03E4081C725915F0876A021,
+				20D5796FFC2BCBB23F800812,
+			);
+			name = "Resources";
+			sourceTree = "<group>";
+		};
+		CEEA6AEB2E6530A8C5A18597 = {
+			isa = PBXGroup;
+			children = (
+				267AEBE1BACFD8AB573455B5,
+				DC46D155FF56247E65524F19,
+				4FDE07D038078294F37C5375,
+				78293C213848B86FA7E3E3C8,
+				5A559843A90E30B141C300FB,
+				2AC8BA37DAC32D5437812408,
+			);
+			name = "Colditz Escape";
+			sourceTree = "<group>";
+		};
+		DC46D155FF56247E65524F19 = {
+			isa = PBXGroup;
+			children = (
+				FDD276C9F6DDD2BF624E82FD,
+				3F983CA37C0E5B13DD07D77E,
+				6BC29D4A42ADF2AC7600F30C,
+				FBFD3DE0590A55214A18F8E6,
+				082EBF0D112918B87BDA96BC,
+				6189C313C2ABCAD0C28AD4B1,
+				2548F170FFF84842ED096C23,
+			);
+			name = "Port layer";
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		42AEFBAE01D2DFD981F7DA7D = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E72C2A811C289FB1B9EE5CEE;
+			buildPhases = (
+				A3FC58E28392D856F2EC7205,
+				3D05273C84D1D4A8E5632EF8,
+				8FB93913851E6AB1CFA8205E,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ColditzEscape;
+			productName = ColditzEscape;
+			productReference = F5BF48AA40CAD7891EB709FC;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 1500;
+			};
+			buildConfigurationList = 0985CED81C66FCD6BC901AE2;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = CEEA6AEB2E6530A8C5A18597;
+			productRefGroup = 2AC8BA37DAC32D5437812408;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				42AEFBAE01D2DFD981F7DA7D,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		8FB93913851E6AB1CFA8205E = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B73829B1645534A625A88BA1,
+				3BFB6A871D9FD2D290A1F350,
+				9337D09FFCE4F602ECEEA4A6,
+				13D2D6B323F7F7F3B1F171BD,
+				43C6075469220850405D7A94,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A3FC58E28392D856F2EC7205 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9DBED09135AD534E4FC95F7E,
+				D722F78AB47754082392D8C5,
+				D3395DE1EC79F85BC52BD737,
+				65145F88C9B577E73188F5F2,
+				F93EA12ADCDCB11EA7122A31,
+				534AA5010C13CEA56846D061,
+				E60C2ED10801C8D4FA65ED79,
+				8AC6FE092F1CE128711EBCF4,
+				626DA0C27BACCDE81FE58A6E,
+				C828A01C2A1D6BBFB19E9FA4,
+				230A3436003CE89C8CBA149B,
+				3956D656A745D6C374D4F343,
+				7B97D411B800F17D3791B468,
+				F8DC4D6650105B41EA1E6F9D,
+				0973BFC3E35410DFEDBD5C3F,
+				5833F76D13B8E4EE57B40E89,
+				77A576D1982890FDE0FD33D3,
+				539EAC9A7ACD9F5E1DADDB2B,
+				C7947794B3F27EE7DDC5591F,
+				3406BEE9E6BA62DCF4F3B889,
+				E37840449F591E7158047834,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		41EC14BFA61A85B336E4F999 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				CODE_SIGN_STYLE = "Automatic";
+				CURRENT_PROJECT_VERSION = "1";
+				DEVELOPMENT_TEAM = "";
+				GCC_PREPROCESSOR_DEFINITIONS = (
+				"DEBUG=1",
+				"COLDITZ_EMBEDDED=1",
+				"$(inherited)",
+			);
+				GENERATE_INFOPLIST_FILE = "NO";
+				HEADER_SEARCH_PATHS = (
+				"$(inherited)",
+				"$(SRCROOT)/../port",
+			);
+				INFOPLIST_FILE = "App/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+				"$(inherited)",
+				"@executable_path/Frameworks",
+			);
+				MARKETING_VERSION = "1.4.0";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.example.colditzescape";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = "NO";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				USE_HEADERMAP = "NO";
+			};
+			name = Debug;
+		};
+		6AFE22E70BE079CBB63426F8 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = "NO";
+				CLANG_ENABLE_MODULES = "YES";
+				CLANG_ENABLE_OBJC_ARC = "YES";
+				CLANG_ENABLE_OBJC_WEAK = "YES";
+				COPY_PHASE_STRIP = "NO";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = "NO";
+				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
+				GCC_C_LANGUAGE_STANDARD = "gnu11";
+				GCC_NO_COMMON_BLOCKS = "YES";
+				IPHONEOS_DEPLOYMENT_TARGET = "15.0";
+				MTL_ENABLE_DEBUG_INFO = "NO";
+				SDKROOT = "iphoneos";
+				VALIDATE_PRODUCT = "YES";
+			};
+			name = Release;
+		};
+		8668ED08E8535986A57FA16B = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				CODE_SIGN_STYLE = "Automatic";
+				CURRENT_PROJECT_VERSION = "1";
+				DEVELOPMENT_TEAM = "";
+				GCC_PREPROCESSOR_DEFINITIONS = (
+				"COLDITZ_EMBEDDED=1",
+				"$(inherited)",
+			);
+				GENERATE_INFOPLIST_FILE = "NO";
+				HEADER_SEARCH_PATHS = (
+				"$(inherited)",
+				"$(SRCROOT)/../port",
+			);
+				INFOPLIST_FILE = "App/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+				"$(inherited)",
+				"@executable_path/Frameworks",
+			);
+				MARKETING_VERSION = "1.4.0";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.example.colditzescape";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = "NO";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				USE_HEADERMAP = "NO";
+			};
+			name = Release;
+		};
+		D48F58F8CA231B2301441318 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = "NO";
+				CLANG_ENABLE_MODULES = "YES";
+				CLANG_ENABLE_OBJC_ARC = "YES";
+				CLANG_ENABLE_OBJC_WEAK = "YES";
+				COPY_PHASE_STRIP = "NO";
+				DEBUG_INFORMATION_FORMAT = "dwarf";
+				ENABLE_TESTABILITY = "YES";
+				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
+				GCC_C_LANGUAGE_STANDARD = "gnu11";
+				GCC_NO_COMMON_BLOCKS = "YES";
+				GCC_OPTIMIZATION_LEVEL = "0";
+				IPHONEOS_DEPLOYMENT_TARGET = "15.0";
+				MTL_ENABLE_DEBUG_INFO = "INCLUDE_SOURCE";
+				ONLY_ACTIVE_ARCH = "YES";
+				SDKROOT = "iphoneos";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0985CED81C66FCD6BC901AE2 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D48F58F8CA231B2301441318,
+				6AFE22E70BE079CBB63426F8,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E72C2A811C289FB1B9EE5CEE = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				41EC14BFA61A85B336E4F999,
+				8668ED08E8535986A57FA16B,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595;
+}

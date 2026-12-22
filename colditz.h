@@ -47,7 +47,11 @@ extern "C" {
  */
 
 #define APPNAME					"Colditz Escape"
+#if defined(COLDITZ_EMBEDDED)
+#define VERSION					"1.4.0 IOS"
+#else
 #define VERSION					"1.3.145"
+#endif
 
 /*
  *	Graphics
@@ -342,6 +346,18 @@ extern "C" {
 #define MENU_PICTURE_CORNERS	7
 #define MENU_ENHANCEMENTS		8
 #define MENU_ORIGINAL_MODE		9
+#if defined(COLDITZ_EMBEDDED)
+// There is no window to speak of on a phone, so these slots have another use
+#define MENU_SOUND				MENU_FULLSCREEN
+#define MENU_HAPTICS			MENU_VSYNC
+#define NB_SCALE_MODES			3
+// Spread the lines a little, so that they are easier to tap
+#define MENU_TOP				20
+#define MENU_PITCH				19
+#else
+#define MENU_TOP				32
+#define MENU_PITCH				16
+#endif
 
 
 // Boundaries for courtyard authorized access (ROM:00002160)

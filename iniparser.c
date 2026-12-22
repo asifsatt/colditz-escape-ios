@@ -10,6 +10,10 @@
 #include <ctype.h>
 #include <stdarg.h>
 #include "iniparser.h"
+#if defined(COLDITZ_EMBEDDED)
+#include "port/embed_internal.h"
+#define fopen(name, mode) embed_fopen(name, mode)
+#endif
 
 /*---------------------------- Defines -------------------------------------*/
 #define ASCIILINESZ         (1024)

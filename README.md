@@ -29,6 +29,11 @@ Below are self contained game archives, based on the latest version of the code.
 * [__MacOS__](https://github.com/aperture-software/colditz-escape/releases/download/v1.3/Colditz_Escape_MacOS.7z)
 * [__PSP__](https://github.com/aperture-software/colditz-escape/releases/download/v1.2/Colditz_Escape_PSP.7z) (Extract to `PSP\GAME\` on Memory Stick)
 
+iOS
+---
+
+An iPhone and iPad version is in [`ios/`](ios/README.md).
+
 Features that might be of interest to you within this source
 ------------------------------------------------------------
 

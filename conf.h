@@ -222,6 +222,10 @@ static __inline uint8_t read_keyval(const char* keyname, int fallback)
 #define opt_gl_smoothing			GET_CONFIG_INTEGER(options, gl_smoothing)
 #define opt_fullscreen				GET_CONFIG_BOOLEAN(options, fullscreen)
 #define JOY_DEADZONE				GET_CONFIG_INTEGER(options, joy_deadzone)
+#if defined(COLDITZ_EMBEDDED)
+#define opt_sound					iniparser_getboolean(config, "options:sound", true)
+#define opt_haptics					iniparser_getboolean(config, "options:haptics", true)
+#endif
 #define opt_original_mode			GET_CONFIG_BOOLEAN(options, original_mode)
 
 /*

@@ -31,7 +31,16 @@ extern "C" {
 #include <stdbool.h>
 
 // Define our msleep function
-#if defined(WIN32)
+#if defined(COLDITZ_EMBEDDED)
+// The host drives a virtual clock and must never be blocked
+#include "port/embed_internal.h"
+#define msleep(msecs) ((void)0)
+#define mtime() embed_mtime()
+#define getstat embed_stat
+#define fopen(name, mode) embed_fopen(name, mode)
+#define remove(name) embed_remove(name)
+#define rename(from, to) embed_rename(from, to)
+#elif defined(WIN32)
 #define msleep(msecs) Sleep(msecs)
 #include <windows.h>
 #include <mmsystem.h>
@@ -88,7 +97,11 @@ static __inline uint64_t mtime(void)
 #define NULL_FD fopen("/dev/null", "w")
 #endif
 
-#if defined(PSP)
+#if defined(COLDITZ_EMBEDDED)
+// An app doesn't exit by itself
+#define LEAVE			((void)0)
+#define FATAL			embed_fatal(__FILE__, __LINE__)
+#elif defined(PSP)
 #define LEAVE			free_data(); back_to_kernel()
 #if defined(PSP_ONSCREEN_STDOUT)
 // No immediate exit on PSP as we might want to display the error
@@ -120,7 +133,11 @@ static __inline void psp_any_key()
 #define LEAVE			free_data(); _exit(0)
 #define FATAL			free_data(); _exit(1)
 #endif
+#if defined(COLDITZ_EMBEDDED)
+#define ERR_EXIT		do {fflush(stdout); FATAL;} while(0)
+#else
 #define ERR_EXIT		do {if (fd!=NULL) fclose(fd); fflush(stdout); FATAL;} while(0)
+#endif
 
 #if defined(__GNUC__)
 # define IGNORE_RETVAL(x) (__extension__ ({ __typeof__ (x) __x = (x); (void) __x; }))

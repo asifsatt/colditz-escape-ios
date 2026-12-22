@@ -420,7 +420,7 @@ static void glut_display(void)
         }
     }
 
-#if !defined (PSP)
+#if !defined (PSP) && !defined(COLDITZ_EMBEDDED)
     // Rescale the screen
     rescale_buffer();
 #endif
@@ -1065,8 +1065,14 @@ static void glut_idle_game(void)
 void process_menu()
 {
     bool cancel_selected = read_key_once(KEY_CANCEL);
+#if defined(COLDITZ_EMBEDDED)
+    // A stray tap must not wipe a game, so resetting needs a confirmation
+    static bool confirm_reset = false;
+    if ((selected_menu != MAIN_MENU) || (selected_menu_item != MENU_RESTART) || (picture_state < PICTURE_FADE_IN_START))
+        confirm_reset = false;
+#endif
     char save_name[32] = "colditz_00.sav";
-#if !defined(PSP)
+#if !defined(PSP) && !defined(COLDITZ_EMBEDDED)
     static int old_w=2*PSP_SCR_WIDTH, old_h=2*PSP_SCR_HEIGHT;
 #endif
 
@@ -1098,6 +1104,15 @@ void process_menu()
                 picture_state = GAME_FADE_IN_START;
                 break;
             case MENU_RESTART:
+#if defined(COLDITZ_EMBEDDED)
+                if (!confirm_reset)
+                {
+                    confirm_reset = true;
+                    break;
+                }
+                confirm_reset = false;
+                picture_state = GAME_FADE_IN_START;
+#endif
                 newgame_init();
                 break;
             case MENU_LOAD:
@@ -1114,6 +1129,10 @@ void process_menu()
                 selected_menu_item = FIRST_MENU_ITEM;
                 break;
             case MENU_EXIT:
+#if defined(COLDITZ_EMBEDDED)
+                embed_go_to_title();
+                return;
+#endif
                 if ((config_save) && (!write_conf(confname)))
                     perr("Error rewritting %s.\n", confname);
                 LEAVE;
@@ -1144,7 +1163,19 @@ void process_menu()
                 set_vsync(opt_vsync);
                 break;
 #endif
-#if !defined(PSP)
+#if defined(COLDITZ_EMBEDDED)
+            case MENU_SOUND:
+                iniparser_set(config, "options:sound", opt_sound?"0":"1");
+                config_save = true;
+                break;
+            case MENU_HAPTICS:
+                iniparser_set(config, "options:haptics", opt_haptics?"0":"1");
+                config_save = true;
+                break;
+            case MENU_SMOOTHING:
+                ROTATE_OPTION(options, gl_smoothing, NB_SCALE_MODES);
+                break;
+#elif !defined(PSP)
             case MENU_SMOOTHING:
                 ROTATE_OPTION(options, gl_smoothing, 2+(opt_has_shaders?NB_SHADERS:0));
                 break;
@@ -1205,6 +1236,10 @@ void process_menu()
                         // If we couldn't load, better reset the whole lot
                         newgame_init();
                     }
+#if defined(COLDITZ_EMBEDDED)
+                    else	// Straight back to the game
+                        picture_state = GAME_FADE_IN_START;
+#endif
                 }
                 else
                 {
@@ -1223,6 +1258,9 @@ void process_menu()
             break;
         }
     }
+#if defined(COLDITZ_EMBEDDED)
+    menus[MAIN_MENU][MENU_RESTART] = confirm_reset?"RESET? TAP AGAIN":"RESET GAME";
+#endif
 }
 
 
@@ -1660,7 +1698,11 @@ int __stdcall WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdL
 #define argc __argc
 #define argv __argv
 #else
+#if defined(COLDITZ_EMBEDDED)
+int colditz_main (int argc, char *argv[])
+#else
 int main (int argc, char *argv[])
+#endif
 #endif
 {
 #if defined(DEBUG_ENABLED)
@@ -1760,7 +1802,7 @@ int main (int argc, char *argv[])
         enabled_menus[MAIN_MENU][MENU_SAVE] = 0;
         enabled_menus[MAIN_MENU][MENU_LOAD] = 0;
     }
-#if !defined(PSP)
+#if !defined(PSP) && !defined(COLDITZ_EMBEDDED)
     opt_has_shaders = init_shaders();
     if (!opt_has_shaders)
         SET_CONFIG_BOOLEAN(options, gl_smoothing, 0);
@@ -1769,7 +1811,7 @@ int main (int argc, char *argv[])
 #endif
 #endif
 
-#if !defined(PSP)
+#if !defined(PSP) && !defined(COLDITZ_EMBEDDED)
     if (opt_fullscreen)
         glutFullScreen();
 #endif

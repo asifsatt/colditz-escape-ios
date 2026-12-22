@@ -1,3 +1,13 @@
+v1.4 (iOS port): 2026.12.22
+   Add an iOS version (see ios/README.md)
+   Add an embeddable build of the engine, with its own renderer and audio mixer (see port/)
+   Fix a crash when loading a game that was saved during an animation, after restarting the program
+   Fix saving to never leave a truncated file, and loading to reject damaged files
+   Fix a crash when switching to a prisoner who is next to a fireplace
+   Fix keys that stop working and doors that don't open when switching prisoners, changing rooms
+      or loading a game while a door is opening
+   Fix a prisoner's death not being registered when pausing while he gets shot
+   Fix random pixels in the picture corners
 v1.3: 2025.02.19
    Move automated builds to GitHub Actions
    Fix a bug with last nation not being marked escaped (courtesy of segrax)
