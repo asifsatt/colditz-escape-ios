@@ -20,7 +20,7 @@
 html,body{height:100%;margin:0;overflow:hidden;background:#000;overscroll-behavior:none}
 body{color:var(--cream);font:600 16px/1.45 system-ui,-apple-system,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #game{position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-canvas#screen{position:absolute}
+canvas#screen{position:absolute;inset:0;width:100%;height:100%}
 .b{position:absolute;padding:0;border-radius:50%;border:1px solid rgba(237,224,189,.45);background:rgba(18,18,15,.6);color:var(--cream);font:600 12px/1 system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:none}
 .b canvas{image-rendering:pixelated;pointer-events:none}
 .b.lit{background:rgba(237,224,189,.34);border-color:var(--cream);border-width:2px}
@@ -62,6 +62,7 @@ dialog menu{display:flex;gap:12px;justify-content:flex-end;padding:0;margin:18px
 <dialog id="help"><h2>How to play</h2>
   <h3>Your goal</h3><p>Get your four prisoners out of the castle. Whoever leaves the grounds needs German papers, or he is taken back to solitary.</p>
   <h3>Moving</h3><p>Drag anywhere on the left side of the screen. The castle's walls run along the diagonals. Running is faster, but guards notice, and it is tiring. Sleep in your own quarters to recover.</p>
+  <h3>View</h3><p>Tap Zoom to go from the whole view to a full screen, large or extra large one.</p>
   <h3>Switching prisoners</h3><p>Tap a face. The 2×2 button pauses the game and shows everybody: tap a view to take over from there. A red ring means that a guard is after that prisoner.</p>
   <h3>Items</h3><p>Stand on an item and tap Take. Tap the item button to go through what you carry, and Use to use it.</p>
   <h3>Doors</h3><p>Walk into a locked door with the right item selected, and tap Use. Low security doors take a lock-pick, grade one doors key one, and grade two doors key two. Each is used up.</p>
@@ -84,7 +85,7 @@ const $=id=>document.getElementById(id);
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const base64=a=>{let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s)};
 const root=$('game'),screen=$('screen'),pad=$('pad');
-let e,mem,alive=false,saved=0,status=[],picture={x:0,y:0,w:W,h:H},padOff=false;
+let e,mem,alive=false,saved=0,status=[],padOff=false;
 
 /* ---- Engine ---- */
 const u8=(p,n)=>new Uint8Array(mem.buffer,p,n);
@@ -111,7 +112,7 @@ function guard(f){if(!alive)return;try{return f()}catch(x){console.error(x);stop
 /* Saves live in this browser */
 function loadUserFiles(){
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
-    if(k.startsWith(STORE)){const f=JSON.parse(localStorage.getItem(k));addFile(k.slice(STORE.length),bytes(f.data),f.time,1)}}}catch(x){console.warn(x)}
+    if(k.startsWith(STORE)&&k!==STORE+'zoom'){const f=JSON.parse(localStorage.getItem(k));addFile(k.slice(STORE.length),bytes(f.data),f.time,1)}}}catch(x){console.warn(x)}
 }
 function storeUserFiles(){
   if(e.web_changes()===saved)return;
@@ -119,17 +120,17 @@ function storeUserFiles(){
   try{
     for(let i=0;i<e.web_file_count();i++){const name=text(e.web_file_name(i));if(!name||name.endsWith('.tmp'))continue;
       keep.add(STORE+name);localStorage.setItem(STORE+name,JSON.stringify({time:e.web_file_time(i),data:base64(u8(e.web_file_data(i),e.web_file_size(i)))}))}
-    for(const k of Object.keys(localStorage))if(k.startsWith(STORE)&&!keep.has(k))localStorage.removeItem(k);
+    for(const k of Object.keys(localStorage))if(k.startsWith(STORE)&&k!==STORE+'zoom'&&!keep.has(k))localStorage.removeItem(k);
   }catch(x){console.warn('Could not store the saved games',x)}
 }
 
 /* ---- Display ---- */
 const VERTEX=`#version 300 es
-out vec2 uv;void main(){vec2 c=vec2(float(gl_VertexID&1),float(gl_VertexID>>1));uv=c;gl_Position=vec4(c.x*2.-1.,1.-c.y*2.,0.,1.);}`;
+uniform vec4 from;out vec2 uv;void main(){vec2 c=vec2(float(gl_VertexID&1),float(gl_VertexID>>1));uv=(from.xy+c*from.zw)/vec2(480.,272.);gl_Position=vec4(c.x*2.-1.,1.-c.y*2.,0.,1.);}`;
 const HEAD=`#version 300 es
 precision highp float;uniform sampler2D pic;uniform vec2 size;in vec2 uv;out vec4 color;const vec2 S=vec2(480.,272.);
 `;
-const SHARP=HEAD+`void main(){vec2 k=max(floor(size/S),vec2(1.)),t=uv*S,o=fract(t)-.5,r=.5-.5/k,f=(o-clamp(o,-r,r))*k+.5;color=vec4(texture(pic,(floor(t)+f)/S).rgb,1.);}`;
+const SHARP=HEAD+`void main(){vec2 k=max(floor(size),vec2(1.)),t=uv*S,o=fract(t)-.5,r=.5-.5/k,f=(o-clamp(o,-r,r))*k+.5;color=vec4(texture(pic,(floor(t)+f)/S).rgb,1.);}`;
 const SMOOTH=HEAD+`void main(){color=vec4(texture(pic,uv).rgb,1.);}`;
 /* Hyllian's 5xBR v3.7c (squared), Copyright (C) 2011, 2012 Hyllian/Jararaca, GLSL by crazy46guy. GNU GPL, version 2 or later. */
 const XBR=HEAD+`
@@ -161,20 +162,47 @@ function setUpDisplay(){
   if(gl){
     const compile=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.warn(gl.getShaderInfoLog(s));return s};
     programs=[SHARP,SMOOTH,XBR].map(src=>{const p=gl.createProgram();gl.attachShader(p,compile(gl.VERTEX_SHADER,VERTEX));gl.attachShader(p,compile(gl.FRAGMENT_SHADER,src));gl.linkProgram(p);
-      return gl.getProgramParameter(p,gl.LINK_STATUS)?{p,size:gl.getUniformLocation(p,'size')}:null});
+      return gl.getProgramParameter(p,gl.LINK_STATUS)?{p,size:gl.getUniformLocation(p,'size'),from:gl.getUniformLocation(p,'from')}:null});
     if(!programs[1]){gl=null;return}
     gl.bindVertexArray(gl.createVertexArray());gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
     for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);
     for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
   }else plain=screen.getContext('2d');
 }
+/* What part of the engine's picture goes where on the screen. Each part is [from x,y,w,h, to x,y,w,h], in game pixels and
+   screen points. The castle can be zoomed around the prisoner, who is always at the same place, with the status panel apart. */
+const ZOOMS=[['Whole view',0],['Fill the screen',1],['Large',1.3],['Extra large',1.65]],HERO=[240,94];
+let zoom=2,full=null,views={},shown=null;
+try{const z=+localStorage.getItem(STORE+'zoom');if(z>=1&&z<=4)zoom=z-1}catch(_){}
+/* The widest part of the area x,y,w,h around cx,cy that fills the box at the given scale */
+function crop(box,scale,cx,cy,x,y,w,h){
+  const sw=Math.min(w,box[2]/scale),sh=Math.min(h,box[3]/scale),dw=sw*scale,dh=sh*scale;
+  return[Math.max(x,Math.min(cx-sw/2,x+w-sw)),Math.max(y,Math.min(cy-sh/2,y+h-sh)),sw,sh,box[0]+(box[2]-dw)/2,box[1]+(box[3]-dh)/2,dw,dh];
+}
+const castle=()=>status[23]&&status[0]!==MENU&&status[0]!==TITLE;
+function view(){
+  if(castle()&&zoom)return views.castle;
+  return status[23]===0&&(status[0]===PICTURE||status[0]>MENU)?views.picture:full;
+}
+let source;
+function part(q,p,dpr){
+  const to=[p[4],p[5],p[6],p[7]].map(v=>Math.round(v*dpr));
+  if(gl){gl.viewport(to[0],screen.height-to[1]-to[3],to[2],to[3]);gl.uniform4f(q.from,p[0],p[1],p[2],p[3]);gl.uniform2f(q.size,to[2]/p[2],to[3]/p[3]);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+  else plain.drawImage(source,p[0],p[1],p[2],p[3],...to);
+}
 function draw(){
-  const px=u8(e.ce_frame(),W*H*4);
+  if(!full||!(gl||plain))return;
+  const px=u8(e.ce_frame(),W*H*4),goal=view(),dpr=screen.width/root.clientWidth;let q;
+  shown=shown?shown.map((v,i)=>{const d=goal[i]-v;return Math.abs(d)<.3?goal[i]:v+d*.25}):goal.slice();
   if(gl){
-    const q=programs[e.ce_scale_mode()]||programs[1];
-    gl.viewport(0,0,screen.width,screen.height);gl.useProgram(q.p);gl.uniform2f(q.size,screen.width,screen.height);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,px);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-  }else if(plain){screen.width=W;screen.height=H;plain.putImageData(new ImageData(new Uint8ClampedArray(px),W,H),0,0)}
+    q=programs[e.ce_scale_mode()]||programs[1];gl.useProgram(q.p);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,px);
+  }else{
+    if(!source){source=document.createElement('canvas');source.width=W;source.height=H}
+    source.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(px),W,H),0,0);
+    plain.fillStyle='#000';plain.fillRect(0,0,screen.width,screen.height);plain.imageSmoothingEnabled=false;
+  }
+  part(q,shown,dpr);if(goal===views.castle)part(q,views.panel,dpr);
 }
 screen.addEventListener('webglcontextlost',x=>x.preventDefault());
 screen.addEventListener('webglcontextrestored',()=>{setUpDisplay();draw()});
@@ -199,7 +227,7 @@ function feedAudio(){
 for(const t of['pointerup','touchend','keydown'])addEventListener(t,wakeAudio,{capture:true});
 
 /* ---- Controls ---- */
-const set=(b,down)=>guard(()=>e.ce_set_button(b,down?1:0)),press=b=>{set(b,1);set(b,0)};
+const set=(b,down)=>b!==undefined&&guard(()=>e.ce_set_button(b,down?1:0)),press=b=>{set(b,1);set(b,0)};
 const buttons={};
 function button(id,name,label,size){
   const el=document.createElement('button');el.className='b';el.type='button';el.setAttribute('aria-label',name);
@@ -214,7 +242,9 @@ function button(id,name,label,size){
 }
 button('use','Use','Use',76);button('run','Run','Run',56);button('take','Take','Take',56);button('drop','Drop','Drop',56);
 button('next','Next item','',64);button('lookout','Lookout','Lookout',54);button('sleep','Sleep','Sleep',52);
-button('menu','Menu','☰',44);button('pause','Pause and see all prisoners','2×2',44);
+button('menu','Menu','☰',44);button('pause','Pause and see all prisoners','2×2',44);button('zoom','Zoom','Zoom',44);
+buttons.zoom.el.addEventListener('click',()=>{zoom=(zoom+1)%ZOOMS.length;buttons.zoom.el.setAttribute('aria-label','Zoom: '+ZOOMS[zoom][0]);const s=shown;layout();shown=s;
+  try{localStorage.setItem(STORE+'zoom',zoom+1)}catch(_){}});
 ['British','French','American','Polish'].forEach((n,i)=>button('p'+(i+1),n+' prisoner','',44));
 buttons.menu.el.style.fontSize='18px';
 
@@ -228,11 +258,17 @@ function layout(){
   const sl=inset('Left'),sr=inset('Right'),st=inset('Top'),sb=inset('Bottom'),k=Math.min(w,h)>=700?1.25:1;
   const z=Math.min(w/W,h/H),pw=Math.round(W*z),ph=Math.round(H*z),spare=h-ph;
   const top=Math.max(st,8)+22*k,y0=Math.round(spare>80?Math.min(spare/2,top+34*k):spare/2),x0=Math.round((w-pw)/2);
-  picture={x:x0,y:y0,w:pw,h:ph};
+  full=[0,0,W,H,x0,y0,pw,ph];
   const dpr=Math.min(devicePixelRatio||1,3);
-  Object.assign(screen.style,{left:x0+'px',top:y0+'px',width:pw+'px',height:ph+'px'});screen.width=Math.round(pw*dpr);screen.height=Math.round(ph*dpr);
+  screen.width=Math.round(w*dpr);screen.height=Math.round(h*dpr);
+  /* Upright, the castle gets the space between the buttons, and the panel goes below it. Sideways, it gets the whole screen. */
+  const ps=tall?Math.min(w/320,2):z,ph2=32*ps,boxTop=tall?top+30*k:0,boxH=tall?Math.min(h-boxTop-ph2-Math.max(sb,14)-216*k,w*1.25):h-ph2;
+  const box=[0,boxTop,w,Math.max(boxH,120)],cover=Math.max(w/W,box[3]/240);
+  views.castle=crop(box,cover*(ZOOMS[zoom][1]||1),...HERO,0,0,W,240);
+  views.panel=[79,240,320,32,Math.round((w-320*ps)/2),box[1]+box[3],320*ps,ph2];
+  const ez=Math.min(w/340,h/216);views.picture=crop([0,0,w,h],ez,240,136,0,0,W,H);shown=null;
   const right=w-Math.max(sr,14),left=Math.max(sl,14),x=right-40*k,y=h-Math.max(sb,14)-44*k;
-  const at={use:[x,y],run:[x-74*k,y+10*k],take:[x-60*k,y-54*k],drop:[x+4*k,y-74*k],next:[x,y-144*k],lookout:[x-66*k,y-118*k],sleep:[x-122*k,y-38*k],menu:[left+22*k,top],pause:[left+74*k,top]};
+  const at={use:[x,y],run:[x-74*k,y+10*k],take:[x-60*k,y-54*k],drop:[x+4*k,y-74*k],next:[x,y-144*k],lookout:[x-66*k,y-118*k],sleep:[x-122*k,y-38*k],menu:[left+22*k,top],pause:[left+74*k,top],zoom:[left+126*k,top]};
   for(let i=0;i<4;i++)at['p'+(i+1)]=[tall&&w<700?right-22-(3-i)*52:w/2+(i-1.5)*52*k,top];
   for(const id in at){const o=buttons[id],d=o.size*k;Object.assign(o.el.style,{width:d+'px',height:d+'px',left:at[id][0]-d/2+'px',top:at[id][1]-d/2+'px'})}
   const t=$('title').style;if(spare>150){t.top=y0+ph+18+'px';t.bottom='auto'}else{t.top='auto';t.bottom=Math.max(sb,10)+'px'}
@@ -242,7 +278,9 @@ function layout(){
 /* Outside of the buttons: a floating stick on the left, and taps on the picture */
 const R=52,base=$('base'),knob=$('knob');let stick=null;
 function endStick(){stick=null;base.style.display=knob.style.display='none';if(alive)e.ce_set_stick(0,0)}
-const tap=(x,y)=>guard(()=>e.ce_tap((x-picture.x)*W/picture.w,(y-picture.y)*H/picture.h));
+const tap=(x,y)=>guard(()=>{
+  const v=view(),n=views.panel,p=v===views.castle&&y>n[5]-10?n:v;
+  e.ce_tap(p[0]+(x-p[4])*p[2]/p[6],p[1]+(y-p[5])*p[3]/p[7])});
 root.addEventListener('pointerdown',x=>{
   if(x.target.closest('button'))return;x.preventDefault();padOff=false;
   if(!stick&&status[0]===PLAYING&&x.clientX<root.clientWidth*.45)stick={id:x.pointerId,x:x.clientX,y:x.clientY,t:x.timeStamp,moved:false};
@@ -259,7 +297,7 @@ for(const t of['touchmove','gesturestart','contextmenu','dblclick'])document.add
 function releaseAll(){endStick();for(const id in buttons)buttons[id].release();arrows.fill(0);if(alive)e.ce_release_all()}
 
 function showStatus(){
-  const s=Array.from(new Int32Array(mem.buffer,e.web_status(),23));
+  const s=Array.from(new Int32Array(mem.buffer,e.web_status(),24));
   if(s.join()===status.join()&&showStatus.off===padOff)return;
   const old=status[0];status=s;showStatus.off=padOff;
   const playing=s[0]===PLAYING;pad.hidden=!playing||padOff;

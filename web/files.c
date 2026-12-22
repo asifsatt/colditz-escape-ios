@@ -22,6 +22,8 @@
 typedef struct { char name[40]; char* data; size_t size; double mtime; bool user; } s_file;
 static s_file file[MAX_FILES];
 static int nb_files, changes;
+extern uint16_t game_state;
+#define STATIC_PICTURE 4     /* GAME_STATE_STATIC_PIC */
 
 /* Local time, in seconds since 1970 */
 double web_time(void) __attribute__((import_module("env"), import_name("web_time")));
@@ -140,6 +142,7 @@ EXPORT(web_status) const int32_t* web_status(void)
     for (i = 0; i < CE_PRISONERS; i++) v[n++] = s.face[i];
     for (i = 0; i < CE_PRISONERS; i++) v[n++] = s.pursued[i];
     for (i = 0; i < CE_PRISONERS; i++) v[n++] = s.shot[i] || s.escaped[i];
+    v[n++] = !(game_state & STATIC_PICTURE);    /* the castle is on screen, not a full screen picture */
     return v;
 }
 
