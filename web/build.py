@@ -39,3 +39,7 @@ with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
 for name in ("manifest.webmanifest", "sw.js", "icon-192.png", "icon-512.png", "apple-touch-icon.png"):
     shutil.copy(os.path.join("web", "static", name), out)
 print("web/dist/index.html: %.1f MB" % (len(page) / 1e6))
+
+# GitHub Pages serves the top folder of the main branch
+for name in os.listdir(out):
+    shutil.copy(os.path.join(out, name), ROOT)
